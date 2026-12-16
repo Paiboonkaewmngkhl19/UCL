@@ -1,0 +1,116 @@
+.prototype-mobile:has(.mobile-home) { padding: 0; }
+.mobile-home { display: grid; position: relative; grid-template-rows: minmax(0, 1fr) 78px; height: 100%; background: #101010; color: #fff; font: 14px/1.35 system-ui, sans-serif; }
+.mobile-home-feed { overflow: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-padding-top: 124px; }
+.mobile-home button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.mobile-home button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.mobile-home-hero { position: relative; height: 550px; background: linear-gradient(0deg, #101010, transparent 30%), repeating-conic-gradient(#404040 0% 25%, #494949 0% 50%) 0 0 / 36px 36px; }
+.mobile-home-top { display: flex; align-items: center; justify-content: space-between; padding: 46px 16px 4px; background: #141414b3; }
+.mobile-home-tools { display: flex; gap: 8px; }
+.mobile-home .mobile-home-tools button { display: grid; width: 28px; height: 30px; place-items: center; font-size: 22px; }
+.mobile-home-header nav { display: flex; justify-content: space-between; gap: 10px; padding: 10px 16px; background: #141414b3; }
+.mobile-home-feature { position: absolute; inset: auto 16px 42px; }
+.mobile-home-feature h1 { margin: 0 0 12px; font-size: 32px; }
+.mobile-home-feature > div { display: flex; gap: 16px; }
+.mobile-home .mobile-home-feature button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 10px; background: #2e2e2e; text-align: center; font-size: 16px; font-weight: 700; }
+.mobile-home .mobile-home-feature button:first-child { background: #eee; color: #111; }
+.mobile-home-rail { margin: 12px 0 24px; }
+.mobile-home .mobile-home-rail h2 { margin: 0 16px 8px; font-size: 16px; line-height: 1.35; letter-spacing: normal; }
+.mobile-home-track { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 0 16px 4px; }
+.mobile-home .mobile-home-track button { display: flex; flex-direction: column; align-items: stretch; justify-content: start; flex: 0 0 var(--tile-width, 200px); min-width: 0; text-align: left; }
+.mobile-home-track button > span:not(.mobile-home-tile, .mobile-home-sr, .mobile-fixture-media, .mobile-fixture-date), .mobile-home-track small { display: block; padding: 4px 4px 0; }
+.mobile-home-tile { display: grid; width: var(--tile-width, 200px); place-items: center; height: var(--tile-height, 114px); border: 1px solid #626262; border-radius: var(--tile-radius, 8px); background: #373737; color: #ddd; text-align: center; }
+.mobile-home-rail[data-kind="channel"] { --tile-width: 108px; --tile-height: 108px; --tile-radius: 50%; }
+.mobile-home-rail[data-kind="leagues"] { --tile-width: 93px; --tile-height: 93px; }
+.mobile-home-rail[data-kind="poster"], .mobile-home-rail[data-kind="highlight"] { --tile-width: 128px; --tile-height: 192px; }
+.mobile-home-bottom { display: grid; grid-template-columns: repeat(4, 1fr); align-items: stretch; border-top: 1px solid #333; background: #151515; }
+.mobile-home .mobile-home-bottom button { display: grid; grid-template-columns: minmax(0, 1fr); place-content: center; justify-items: center; gap: 2px; text-align: center; font-size: 12px; }
+.mobile-home-bottom button span[aria-hidden] { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 8px; font-size: 21px; }
+.mobile-home-bottom [aria-current] span[aria-hidden] { background: #303030; }
+.mobile-home-selection { position: absolute; inset: auto 12px 88px; display: flex; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid #777; border-radius: 8px; background: #262626; }
+.mobile-home-selection button { padding-inline: 10px; }
+.mobile-home-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.mobile-home-pagination { position: absolute; inset: auto 16px 8px; display: flex; justify-content: center; gap: 4px; }
+.mobile-home .mobile-home-pagination button { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; }
+.mobile-home-pagination span { width: 6px; height: 6px; border-radius: 999px; background: #8a8a8a; }
+.mobile-home-pagination [aria-pressed="true"] span { width: 16px; background: #f0f0f0; }
+
+.mobile-home-track .mobile-home-tile { padding: 8px; }
+.mobile-home .mobile-home-selection button { justify-content: center; }
+
+.mobile-home-tile { position: relative; }
+.mobile-home-offer-tag { position: absolute; inset: auto auto 8px 8px; padding: 3px 6px; border-radius: 4px; background: #161616; color: #fff; font-size: 12px; }
+.mobile-home-selection p { margin: 6px 0 0; font-size: 13px; }
+
+.mobile-claim { position: absolute; z-index: 2; inset: 0; display: grid; align-items: end; background: #0009; }
+.mobile-claim-sheet { display: grid; gap: 12px; max-height: 100%; overflow: auto; padding: 24px 20px; border-radius: 18px 18px 0 0; background: #242424; }
+.mobile-home .mobile-claim-sheet h2 { margin: 0; font-size: 24px; letter-spacing: normal; }
+.mobile-claim-sheet p { margin: 0 0 8px; }
+.mobile-claim-sheet input { width: 100%; height: 50px; border: 1px solid #888; border-radius: 8px; background: #181818; color: #fff; font-size: 26px; text-align: center; letter-spacing: .4em; }
+.mobile-home .mobile-claim-confirm { justify-content: center; min-height: 46px; border-radius: 8px; background: #eee; color: #141414; font-weight: 700; }
+.mobile-home .mobile-claim-confirm:disabled { opacity: .45; }
+.mobile-claim-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.mobile-home .mobile-claim-keys button { justify-content: center; min-height: 36px; border: 1px solid #666; border-radius: 6px; }
+.mobile-claim-keys button:nth-child(10) { grid-column: 2; }
+.mobile-claim-toast { position: absolute; z-index: 2; inset: auto 16px 92px; display: grid; gap: 4px; padding: 14px; border-radius: 10px; border-bottom: 3px solid #6ce9a6; background: #191919; color: #fff; font-size: 12px; line-height: 1.35; }
+
+.mobile-home-rail[data-kind="ucl"] { position: relative; isolation: isolate; padding: 30px 0; background: #222; }
+.mobile-ucl-art { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 40%; filter: grayscale(1); opacity: .45; mask-image: linear-gradient(90deg, transparent, #000 72%); }
+.mobile-home .mobile-fixture-card { gap: 4px; overflow: hidden; border-radius: 8px; background: #101114; }
+.mobile-fixture-media { position: relative; display: block; width: 200px; height: 114px; overflow: hidden; background: #454545; }
+.mobile-fixture-media img { display: block; }
+.mobile-fixture-art { width: 100%; height: 100%; object-fit: fill; opacity: .55; }
+.mobile-fixture-premium, .mobile-fixture-channel { position: absolute; top: 5px; width: 22px; height: 22px; border-radius: 4px; }
+.mobile-fixture-premium { left: 5px; padding: 3px; background: #222d; }
+.mobile-fixture-channel { right: 5px; background: #ddd; }
+.mobile-fixture-live, .mobile-fixture-time { position: absolute; bottom: 5px; }
+.mobile-fixture-live { right: 5px; }
+.mobile-fixture-live img { width: 32px; }
+.mobile-fixture-time { left: 50%; transform: translateX(-50%); padding: 3px 6px; border-radius: 4px; background: #242a30; white-space: nowrap; font-size: 11px; }
+.mobile-fixture-time b { padding-inline: 2px; border-radius: 2px; background: #eee; color: #111; }
+.mobile-fixture-card strong, .mobile-home-track .mobile-fixture-card > .mobile-fixture-date { padding: 0 6px; font-size: 12px; }
+.mobile-home-track .mobile-fixture-card > .mobile-fixture-date { display: flex; justify-content: space-between; padding-bottom: 7px; color: #ddd; font-size: 11px; }
+
+.mobile-fixture-date > span { filter: grayscale(1); }
+
+.mobile-home-rail[data-kind="sports"] { --tile-width: 116px; --tile-height: 48px; }
+.mobile-home-rail[data-kind="team"] { --tile-width: 108px; --tile-height: 108px; --tile-radius: 50%; }
+.mobile-home-rail[data-kind="deals"] { --tile-width: 128px; --tile-height: 128px; }
+.mobile-home-rail[data-kind="sports"] [aria-pressed="true"] .mobile-home-tile { background: #eee; color: #151515; }
+
+.mobile-home-header { position: sticky; z-index: 2; top: 0; height: 124px; margin-bottom: -124px; background: #141414; }
+.mobile-home .mobile-home-header nav button { min-height: 24px; border-radius: 0; }
+.mobile-home .mobile-home-header nav button:is([aria-current], :focus-visible) { outline: none; box-shadow: inset 0 -2px #eee; }
+.mobile-home-hero[data-sales="true"] { background: #b6d7d4; }
+.mobile-sports-promotion { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38; }
+.mobile-home-hero[data-sales="true"] .mobile-sports-promotion { inset: 124px auto 0 0; width: 100%; height: calc(100% - 124px); object-position: left center; opacity: 1; }
+.mobile-home-hero[data-sales="true"]::after { position: absolute; inset: 52% 0 0; background: linear-gradient(transparent, #101010); content: ""; pointer-events: none; }
+.mobile-home-feature, .mobile-home-pagination { z-index: 1; }
+.mobile-home-feature p { margin: -6px 0 12px; }
+.mobile-home-hero .sports-campaign-prices { top: 138px; right: 12px; padding: 8px 10px; border-radius: 6px; background: #c6e3dde6; }
+.mobile-home-hero .sports-campaign-prices p { margin: 0 0 4px; color: inherit; font-size: 11px; }
+.mobile-home-hero .sports-campaign-prices div { gap: 6px; }
+.mobile-home-hero .sports-campaign-prices div span { padding-inline: 4px; font-size: 10px; }
+.mobile-home-hero .sports-campaign-prices strong { font-size: 25px; line-height: 1.1; }
+
+.mobile-league-hero { position: relative; isolation: isolate; display: grid; align-items: end; min-height: 204px; padding: 64px 16px 22px; background: #242424; }
+.mobile-league-hero .mobile-ucl-art { opacity: .55; }
+.mobile-league-intro h1 { margin: 0 0 6px; font-size: 28px; }
+.mobile-league-intro p { margin: 0; }
+.mobile-league-header { position: sticky; z-index: 2; top: 0; display: flex; align-items: center; gap: 8px; padding: 40px 16px 8px; min-height: 92px; background: #141414; font-size: 16px; }
+.mobile-home .mobile-league-back { display: grid; flex: 0 0 44px; height: 44px; place-items: center; }
+.mobile-league-back img { width: 18px; height: 18px; }
+.mobile-home-feed:has(.mobile-league-header) { scroll-padding-top: 92px; }
+
+.mobile-match-hero { position: relative; padding: 132px 16px 22px; background: #1b1b1b; }
+.mobile-match-art { position: absolute; inset: 0 0 auto; width: 100%; height: 200px; object-fit: cover; opacity: .4; mask-image: linear-gradient(#000 35%, transparent); }
+.mobile-match-info { position: relative; }
+.mobile-match-info h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.2; }
+.mobile-match-info p { margin: 0 0 8px; }
+.mobile-match-info > strong { display: inline-block; padding: 4px 8px; border: 1px solid #777; border-radius: 4px; }
+.mobile-match-actions { display: flex; gap: 10px; margin-top: 16px; }
+.mobile-home .mobile-match-actions button { flex: 1; min-height: 44px; justify-content: center; border: 1px solid #777; border-radius: 8px; }
+.mobile-home .mobile-match-actions button:first-child { background: #eee; color: #151515; }
+
+.mobile-home .sports-league-live { top: 4px; left: 4px; padding: 2px 4px; font-size: 9px; }
+.mobile-league-header h1 { margin: 0; font-size: 16px; }

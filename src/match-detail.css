@@ -1,0 +1,31 @@
+.match-detail-scroll { height: 100%; overflow: auto; scrollbar-width: none; }
+.match-detail-hero { isolation: isolate; position: relative; min-height: 585px; padding: 100px 80px 24px; }
+.match-detail-art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 74%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .65;
+  mask-image: linear-gradient(90deg, transparent, #000 34%);
+}
+.match-detail-hero::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(0deg, #101010, transparent 36%);
+  content: "";
+}
+.match-detail .match-detail-back { position: absolute; top: 24px; left: 80px; width: 54px; height: 54px; background: #333; font-size: 38px; }
+.match-detail-teams { display: flex; align-items: center; gap: 24px; margin: 0 0 12px; font-size: 32px; }
+.match-detail-team { display: grid; justify-items: center; gap: 4px; max-width: 300px; text-align: center; }
+.match-detail-team > span { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: #383838; }
+.match-detail-vs { padding: 4px 14px; border-radius: 6px; background: #eee; color: #242424; }
+.match-detail-info p { margin: 12px 0; }
+.match-detail-actions { display: flex; gap: 16px; margin-top: 24px; }
+.match-detail .match-detail-actions button { min-width: 268px; padding: 20px 26px; background: #303030; font-size: 28px; font-weight: 600; }
+.match-detail .match-detail-actions button:first-child { background: #eee; color: #222; }
+.match-detail .sports-rail { margin: 12px 0 44px 80px; }
+.match-detail-info small { display: block; margin-top: 10px; }
+.match-detail-watch-now .sports-preview-live { margin-right: 8px; }

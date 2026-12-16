@@ -1,0 +1,136 @@
+.tv-home { --tv-home-hero-height: 640px; }
+.tv-home[data-card-preview="true"] { --tv-home-hero-height: calc(100% - var(--sports-rail-height)); }
+
+.tv-home-scroll {
+  position: absolute;
+  inset: var(--tv-home-hero-height) 0 0 var(--sports-sidebar-width);
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+
+.tv-home-hero {
+  position: absolute;
+  inset: 0 0 auto var(--sports-sidebar-width);
+  height: var(--tv-home-hero-height);
+  overflow: hidden;
+  background: linear-gradient(#3b3b3b, #101010 589px);
+}
+
+.tv-home-hero-mark { position: absolute; top: 210px; left: 1320px; }
+.tv-home .tv-home-hero > h2 { position: absolute; top: 442px; left: 40px; margin: 0; font-size: 32px; font-weight: 700; }
+.tv-home-actions { position: absolute; top: 502px; left: 40px; display: flex; gap: 12px; }
+
+.tv-home .tv-home-actions button {
+  justify-content: center;
+  height: 48px;
+  min-width: 168px;
+  padding-inline: 10px;
+  border: 3px solid #666;
+  border-radius: 8px;
+  background: #262626;
+}
+
+.tv-home .tv-home-actions .tv-home-primary { min-width: 164px; border-color: #e8e8e8; background: #e8e8e8; color: #1a1a1a; }
+.tv-home-controls > .sports-pagination { position: absolute; top: 555px; inset-inline: 0; }
+.tv-home .sports-pagination button[aria-pressed="true"] { width: 32px; }
+.tv-home .sports-pagination button span { width: 14px; height: 14px; background: #595959; }
+.tv-home .sports-pagination button[aria-pressed="true"] span { width: 32px; background: #e8e8e8; }
+.tv-home .sports-pagination button[aria-pressed="true"] span::before { content: none; }
+
+.tv-home[data-card-preview="true"] .tv-home-controls { opacity: 0; pointer-events: none; }
+.tv-home[data-card-preview="true"] .tv-home-hero > h2 {
+  top: auto;
+  bottom: 92px;
+  left: var(--sports-content-inset);
+  max-width: 80%;
+  font-size: 56px;
+  line-height: 1.1;
+  text-shadow: 0 2px 12px #000;
+}
+
+.tv-home-hero .sports-focus-background > img {
+  left: auto;
+  width: 78%;
+  object-position: center var(--tv-preview-crop);
+  mask-image: linear-gradient(90deg, transparent, #000 60%);
+  opacity: .18;
+}
+
+.tv-home-rows { display: grid; gap: 24px; margin-left: var(--sports-content-inset); padding-bottom: 410px; }
+.tv-home-rows > * { min-width: 0; }
+.tv-home .tv-home-row h2 { margin-bottom: 20px; font-weight: 700; }
+.tv-home .tv-home-row button:not(.sports-fixture, .sports-logo-card, .sports-package, .sports-epg-card, .sports-epg-all) { display: flex; gap: 4px; justify-content: flex-start; align-items: stretch; flex-direction: column; text-align: left; }
+.tv-home .tv-home-category { height: 140px; padding-top: 16px; }
+.tv-home .tv-home-category button { width: 397px; height: 100px; align-items: center; justify-content: center; border: 3px solid #3b3b3b; background: #212121; font-size: 28px; }
+.tv-home .tv-home-apps { height: 222px; padding-top: 12px; }
+.tv-home .tv-home-apps .sports-track { align-items: center; min-height: 216px; }
+.tv-home .tv-home-apps button { width: 248px; height: 145px; align-items: center; justify-content: center; background: #303030; font-size: 24px; }
+.tv-home .tv-home-row:is(.tv-home-category, .tv-home-apps) button {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.tv-home .tv-home-channel { min-height: 272px; }
+.tv-home .tv-home-popular { min-height: 236px; }
+.tv-home .tv-home-row:is(.tv-home-channel, .tv-home-popular) button {
+  display: grid;
+  place-items: center;
+  justify-content: center;
+  padding: 0;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: #303030;
+}
+
+.tv-home-icon-placeholder { width: 96px; height: 96px; border-radius: 50%; background: #999; }
+.tv-home .tv-home-match { min-height: 344px; }
+.tv-home .tv-home-landscape { min-height: 301px; }
+.tv-home .tv-home-match button,
+.tv-home .tv-home-landscape button { width: 356px; }
+.tv-home .tv-home-poster,
+.tv-home .tv-home-series { min-height: 368px; }
+.tv-home .tv-home-grab { min-height: 452px; }
+.tv-home .tv-home-poster button,
+.tv-home .tv-home-series button { width: 208px; }
+.tv-home .tv-home-grab button { width: 224px; }
+.tv-home .tv-home-banner { min-height: 466px; padding-top: 12px; }
+.tv-home .tv-home-banner button { width: 1608px; }
+
+.tv-home-media {
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #939393;
+  color: #d8d8d8;
+  font-size: 18px;
+}
+
+.tv-home-media img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .22; }
+.tv-home-media > span { position: relative; }
+.tv-home-poster .tv-home-media,
+.tv-home-series .tv-home-media { height: 312px; }
+.tv-home-grab .tv-home-media { height: 336px; }
+.tv-home-banner .tv-home-media { height: 400px; }
+.tv-home-row button strong { font-size: 20px; font-weight: 600; }
+.tv-home-row button small { color: #c8c8c8; font-size: 16px; }
+
+.tv-home[data-uefa-focused="true"] .tv-home-hero { background: transparent; }
+.tv-home .sports-champions[data-focused="true"] { min-height: var(--sports-rail-height); }
+
+.tv-home .tv-home-deals h2, .tv-home .tv-home-guide h2 { margin-bottom: 12px; font-weight: 500; }
+
+.tv-home .tv-home-deals { min-height: 0; padding-block: 0; background: transparent; }
+
+.tv-home-offer-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .36; }
+.tv-home .tv-home-offer-summary { bottom: 156px; width: min(1100px, 88%); }
+.tv-home-controls[data-offer-banner="true"] > .sports-pagination { top: auto; bottom: 6px; }
+.tv-home-controls[data-offer-banner="true"] { position: absolute; inset: 0; pointer-events: none; }
+.tv-home-controls[data-offer-banner="true"] button { pointer-events: auto; }
+
+.tv-home[data-offer-banner="true"] { --tv-home-hero-height: calc(100% - var(--sports-rail-height)); }

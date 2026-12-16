@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1931" height="1283" viewBox="0 0 1931 1283" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Ellipse 2" filter="url(#filter0_f_0_399)">
+<mask id="stroke0_0_399" fill="white">
+<path d="M1831 641.5C1831 940.562 1443.5 1183 965.5 1183C487.498 1183 100 940.562 100 641.5C100 342.438 487.498 100 965.5 100C1443.5 100 1831 342.438 1831 641.5Z"/>
+</mask>
+<path d="M1831 641.5C1819.14 716.548 1782.64 781.453 1735.08 832.481C1534.29 1032.7 1231.22 1068.7 965.5 1048C640.425 1030.08 267.772 827.82 280 641.5C280 641.5 280 641.5 280 641.5C267.772 455.18 640.425 252.917 965.5 235C1231.22 214.297 1534.29 250.303 1735.08 450.519C1782.64 501.547 1819.14 566.452 1831 641.5C1843.5 566.721 1827.99 484.591 1791.82 412.313C1632.65 119.449 1285.97 -9.39787 965.5 -35C761.077 -49.3958 548.771 -23.0604 347.55 68.6081C156.24 156.631 -74.9703 338.486 -80 641.5C-80 641.5 -80 641.5 -80 641.5C-74.9704 944.514 156.24 1126.37 347.549 1214.39C548.771 1306.06 761.076 1332.4 965.5 1318C1285.97 1292.4 1632.65 1163.55 1791.82 870.687C1827.99 798.409 1843.5 716.279 1831 641.5ZM1831 641.5" fill="url(#paint0_linear_0_399)" mask="url(#stroke0_0_399)"/>
+</g>
+<defs>
+<filter id="filter0_f_0_399" x="0" y="0" width="1931" height="1283" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="50" result="effect1_foregroundBlur_0_399"/>
+</filter>
+<linearGradient id="paint0_linear_0_399" x1="264.147" y1="303.307" x2="1143.64" y2="1323.65" gradientUnits="userSpaceOnUse">
+<stop stop-color="#004E17"/>
+<stop offset="0.616271" stop-color="#6523FF"/>
+<stop offset="0.753567" stop-color="#00A732"/>
+<stop offset="1" stop-color="#B46900"/>
+</linearGradient>
+</defs>
+</svg>

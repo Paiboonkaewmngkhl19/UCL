@@ -1,0 +1,9 @@
+{
+  "name": "play-prototype-board",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {"dev": "vite --host 127.0.0.1", "build": "vite build"},
+  "dependencies": {"react": "19.2.3", "react-dom": "19.2.3"},
+  "devDependencies": {"vite": "7.3.0"}
+}

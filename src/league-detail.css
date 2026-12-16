@@ -1,0 +1,118 @@
+.league-scroll {
+  position: absolute;
+  inset: 580px 0 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.league-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 110px;
+  padding: 40px 110px 0;
+  pointer-events: none;
+}
+
+.league-header h1 { font-size: 32px; font-weight: 600; letter-spacing: normal; }
+.league-detail .league-header button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  pointer-events: auto;
+}
+
+.league-header button img:first-child { position: absolute; inset: 0; }
+.league-header button img:last-child { position: relative; }
+
+.league-hero { position: absolute; inset: 0 0 auto; height: 580px; }
+.league-hero-art { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; }
+.league-intro { position: absolute; left: 110px; bottom: 90px; width: 760px; }
+.league-detail .league-intro h2 { font-size: 56px; line-height: 1.1; font-weight: 700; }
+.league-detail .league-intro p { font-size: 26px; }
+.league-detail .league-fixture-preview { left: 110px; bottom: 52px; }
+.league-rows { display: grid; gap: 60px; margin-left: 110px; padding-block: 14px 500px; }
+.league-rows > * { min-width: 0; }
+.league-detail .sports-logo-card img { border-radius: 7px; }
+.league-detail .sports-fixture { padding-bottom: 4px; }
+
+
+.league-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 670px;
+  overflow: hidden;
+}
+
+.league-backdrop::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #10101028, #101010 98%),
+    linear-gradient(90deg, #10101080, transparent 68%);
+  content: "";
+}
+
+.league-art-swap {
+  position: absolute;
+  inset: 0;
+  animation: sports-preview-in .24s ease-out both;
+}
+
+.league-action-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  opacity: .65;
+  filter: grayscale(1);
+}
+
+.sports-layout-1 .league-action-photo { object-position: center 75%; }
+.sports-layout-2 .league-action-photo { object-position: center 10%; }
+
+.league-backdrop-logo {
+  position: absolute;
+  top: 95px;
+  right: 18%;
+  width: 340px;
+  height: 340px;
+  border-radius: 16px;
+  object-fit: contain;
+  opacity: .52;
+  filter: grayscale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .league-art-swap { animation: none; }
+}
+
+.league-detail[data-intro-peek="true"] { --league-intro-height: 740px; }
+.league-detail[data-intro-peek="true"] .league-scroll { top: var(--league-intro-height); }
+.league-detail[data-intro-peek="true"] .league-hero { height: var(--league-intro-height); }
+.league-detail[data-intro-peek="true"] .league-backdrop { height: 100%; }
+.league-detail[data-intro-peek="true"] .league-art-swap { animation: none; }
+.league-detail[data-intro-peek="true"] .league-intro { bottom: 190px; }
+.league-detail button.league-explore {
+  position: absolute;
+  left: 110px;
+  bottom: 88px;
+  display: grid;
+  place-items: center;
+  min-height: 80px;
+  padding: 0 28px;
+  border-radius: 12px;
+  background: #eee;
+  color: #222;
+  font-size: 28px;
+  font-weight: 700;
+}
+.league-detail .league-explore[data-visible="false"] { opacity: 0; pointer-events: none; }
+.league-detail button.league-explore:focus { position: absolute; outline: 3px solid #fff; outline-offset: 4px; }
