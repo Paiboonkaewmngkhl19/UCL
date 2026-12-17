@@ -1,0 +1,136 @@
+/* Mini-EPG · Figma "Player_LiveTV_Wake Mini-EPG" (AIS PLAY 2.3, node 1892:8500) */
+.mini-epg {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 3;
+  width: 1425px;
+  background: linear-gradient(to left, #2a2a2a00, #101010);
+  color: #fff;
+  font-family: "Noto Sans Thai", Inter, Arial, sans-serif;
+}
+
+.mini-epg-categories { position: absolute; top: 60px; bottom: 60px; left: 90px; display: flex; flex-direction: column; gap: 16px; width: 64px; }
+.mini-epg-divider { display: block; width: 64px; height: 4px; }
+.tv-live-player .mini-epg-category {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+}
+/* Four states (icons ship in two colours, so the filter sets each state's colour):
+   default       grey icon
+   focus         white ring, white icon, no fill
+   active (dim)  selected category while focus is elsewhere: dim fill, white icon
+   focus active  selected category with focus: white tile, dark icon, white ring */
+.mini-epg-category img { width: 32px; height: 32px; filter: brightness(0) invert(.66); }
+.tv-live-player .mini-epg-category:focus-visible { outline: 0; }
+.mini-epg-category:focus-visible img,
+.mini-epg-category[aria-current="true"] img { filter: brightness(0) invert(1); }
+.tv-live-player .mini-epg-category[aria-current="true"] { background: #ffffff26; }
+.tv-live-player .mini-epg-category[aria-current="true"]:focus-visible { background: #fff; }
+.mini-epg-category[aria-current="true"]:focus-visible img { filter: brightness(0) invert(.06); }
+.mini-epg-category:focus-visible::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 76px;
+  height: 76px;
+  border: 3px solid #fff;
+  border-radius: 13px;
+  transform: translate(-50%, -50%);
+}
+.mini-epg-category-tip { position: absolute; top: 2px; left: 71px; display: none; align-items: center; pointer-events: none; }
+.mini-epg-category:focus-visible .mini-epg-category-tip { display: flex; }
+.mini-epg-category-tip > span:last-child {
+  padding: 14px 24px;
+  border-radius: 16px;
+  background: #000;
+  box-shadow: 0 2px 8px #00000040;
+  color: #fff;
+  font: 400 24px/32px Roboto, Arial, sans-serif;
+  white-space: nowrap;
+}
+.mini-epg-category-arrow { display: grid; place-items: center; width: 16.971px; height: 16.971px; }
+.mini-epg-category-arrow::before { content: ''; width: 12px; height: 12px; background: #000; transform: rotate(-45deg); }
+
+.mini-epg-content { position: absolute; top: 60px; bottom: 60px; left: 154px; display: flex; flex-direction: column; gap: 16px; width: 1271px; }
+.mini-epg-title { display: flex; align-items: center; height: 68px; margin: 0; padding-left: 32px; font: 500 48px/normal Inter, Arial, sans-serif; white-space: nowrap; }
+.mini-epg-list { position: relative; display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; overflow: hidden; scroll-behavior: smooth; }
+.mini-epg-empty { margin: 0; padding: 32px; color: #d9d9d9; font-size: 28px; }
+
+.tv-live-player .mini-epg-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 24px;
+  width: 1116px;
+  padding: 0 32px;
+  border-radius: 0 12px 12px 0;
+  text-align: left;
+}
+.tv-live-player .mini-epg-row:focus-visible { outline: 0; }
+.tv-live-player .mini-epg-row.is-active {
+  display: block;
+  width: 1200px;
+  padding: 0 0 0 32px;
+  background: linear-gradient(to right, #00000066, #00000000);
+  backdrop-filter: blur(25px);
+}
+
+.mini-epg-cell {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 124px;
+  min-height: 128px;
+  padding: 8px;
+  border: 3px solid #ffffff00;
+  border-radius: 8px;
+}
+.mini-epg-logo { position: relative; display: block; width: 80px; height: 80px; overflow: hidden; border-radius: 9999px; }
+.mini-epg-cell.is-large .mini-epg-logo { width: 112px; height: 112px; }
+.mini-epg-logo img { position: absolute; top: -69.2%; left: 0; width: 100%; height: 216.53%; max-width: none; }
+.mini-epg-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 84px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid #ffffff1a;
+  border-radius: 9999px;
+  background: #00000033;
+  backdrop-filter: blur(16px);
+  color: #d9d9d9;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.mini-epg-pill img { width: 24px; height: 24px; }
+
+.mini-epg-programme, .mini-epg-now, .mini-epg-next { display: flex; flex-direction: column; justify-content: center; min-width: 1px; line-height: 1.2; text-shadow: -1px 1px 3px #0f0f0fa6; }
+.mini-epg-programme { flex: 1 0 0; gap: 4px; }
+:is(.mini-epg-programme, .mini-epg-now, .mini-epg-next) :is(small, strong) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.mini-epg-programme, .mini-epg-now) small { color: #d9d9d9; font-size: 20px; }
+:is(.mini-epg-programme, .mini-epg-now, .mini-epg-next) strong { font-size: 40px; font-weight: 500; letter-spacing: -.2px; }
+
+.mini-epg-current { display: flex; align-items: center; gap: 24px; width: 100%; padding: 28px 40px 28px 0; border-bottom: 1px solid #ffffff1a; }
+.mini-epg-now { flex: 1 0 0; gap: 8px; align-self: stretch; padding: 0 20px; border-right: 1px solid #ffffff1a; }
+.mini-epg-timebar { display: flex; align-items: center; gap: 12px; min-height: 36px; font-size: 24px; letter-spacing: -.2px; text-shadow: none; }
+.mini-epg-timebar > span:last-child { text-shadow: 0 4px 4px #00000040; }
+.mini-epg-progress { flex: 1 0 0; height: 16px; background: #fff; box-shadow: 0 0 12px #00000033; }
+.mini-epg-next { flex: none; gap: 8px; align-self: stretch; width: 300px; padding: 0 20px; opacity: .6; color: #a6a6a6; }
+.mini-epg-next strong { display: -webkit-box; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.mini-epg-next span { display: flex; align-items: center; height: 36px; font-size: 24px; letter-spacing: -.2px; }
+
+/* While the guide is open the player shows only the video and its play icon */
+.tv-live-player.has-epg :is(.tv-live-top, .tv-live-bottom) { display: none; }

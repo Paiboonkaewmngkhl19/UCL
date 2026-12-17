@@ -1,4 +1,5 @@
 import MatchDetail from './MatchDetail'
+import { LivePlayerScreen, MiniEpgScreen } from './PlayerFlow'
 import React, { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
@@ -70,6 +71,8 @@ const screens = [
   { title: 'Hot Deals', Component: HotDealsList },
   { title: 'Match Detail', Component: MatchDetail, tvOnly: true, focusOnOpen: true },
   { title: 'Match Schedule', Component: MatchSchedule, focusOnOpen: true },
+  { title: 'Player', Component: LivePlayerScreen, tvOnly: true },
+  { title: 'Mini-EPG', Component: MiniEpgScreen, tvOnly: true },
 ]
 const mobilePurchaseScreens = [
   { id: 'content', title: 'Content Details' },
@@ -96,9 +99,10 @@ const flows = [
   { name: 'Buy Package', icon: 'cart', steps: mobilePurchaseScreens.map((_, index) => mobileScreenOffset + index) },
   { name: 'Home', icon: 'tv', steps: [screens.findIndex(item => item.Component === TvHome)], mobileSteps: [MobileHome, HotDealsList].map(component => screens.findIndex(item => item.Component === component)) },
   { name: 'Sports', icon: 'play', steps: [SportsMain, LeagueDetail, TeamDetail, MatchDetail, MatchSchedule].map(component => screens.findIndex(item => item.Component === component)), mobileSteps: [MobileSports, MobileLeagueDetail, MobileTeamDetail, MobileMatchDetail, HotDealsList, MatchSchedule].map(component => screens.findIndex(item => item.Component === component)) },
+  { name: 'Player', icon: 'play', steps: [LivePlayerScreen, MiniEpgScreen].map(component => screens.findIndex(item => item.Component === component)) },
 ]
 const wireframeBoard = new URLSearchParams(window.location.search).get('view') === 'wireframe'
-const wireframeFlows = flows.flatMap((item, index) => ['Home', 'Sports'].includes(item.name) ? [index] : [])
+const wireframeFlows = flows.flatMap((item, index) => ['Home', 'Sports', 'Player'].includes(item.name) ? [index] : [])
 const hotDealsScreen = screens.findIndex(item => item.Component === HotDealsList)
 
 const devices = {
@@ -111,7 +115,7 @@ function slug(value) {
 }
 
 function deviceSteps(flow, device) {
-  if (wireframeBoard && device === 'TV') return [...flow.steps, hotDealsScreen]
+  if (wireframeBoard && device === 'TV' && flow.name !== 'Player') return [...flow.steps, hotDealsScreen]
   return (device === 'Mobile' ? flow.mobileSteps : flow.tvSteps) ?? flow.steps
 }
 
