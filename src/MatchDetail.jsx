@@ -14,7 +14,7 @@ export function relatedMatchFixtures(item) {
   ].map(([title, time], id) => ({ title, time, id, league: item.league }))
 }
 
-export default function MatchDetail({ match = null, primaryRef, onBack, onOpenMatch, offerClaimed, onClaimOffer, onOpenDealsList }) {
+export default function MatchDetail({ match = null, primaryRef, onBack, onOpenMatch, offerClaimed, onClaimOffer, onOpenDealsList, returnPosition }) {
   const item = match ?? sampleMatch
   const live = !item.format && item.time === 'Live now'
   const watchNow = !live && !item.format ? item.watchNow : null
@@ -24,12 +24,13 @@ export default function MatchDetail({ match = null, primaryRef, onBack, onOpenMa
   const teams = item.title.split(' vs ')
   const [reminders, setReminders] = useState({})
   const [saved, setSaved] = useState({})
-  const [player, setPlayer] = useState(null)
+  const [player, setPlayer] = useState(returnPosition?.id === 'preview-more' ? 'offers' : item.openLive ? 'preview' : null)
   const view = useRef(null)
   const matchKey = item.league + ':' + item.title + ':' + (item.format ?? 'match')
   const kickoff = item.time === 'Starting soon' || live ? '22:00' : item.time
 
   function stopPlayback() {
+    if (item.openLive) { onBack(); return }
     setPlayer(null)
     requestAnimationFrame(() => primaryRef.current?.focus({ preventScroll: true }))
   }
@@ -117,6 +118,6 @@ export default function MatchDetail({ match = null, primaryRef, onBack, onOpenMa
     </div>
   </article>
 
-  return player ? <LivePreviewPlayer sponsored={live && item.sponsoredPreview} title={watchNow ?? item.title} playbackLabel={item.format === 'highlights' ? 'Highlight' : item.format === 'reruns' ? 'Rerun' : live || watchNow ? 'LIVE' : item.league} skipPreview={player === 'access'} onBack={stopPlayback} offerClaimed={offerClaimed}
+  return player ? <LivePreviewPlayer sponsored={live && item.sponsoredPreview} title={watchNow ?? item.title} playbackLabel={item.format === 'highlights' ? 'Highlight' : item.format === 'reruns' ? 'Rerun' : live || watchNow ? 'LIVE' : item.league} skipPreview={player === 'access'} initialOffers={player === 'offers'} onBack={stopPlayback} offerClaimed={offerClaimed}
     onClaimOffer={onClaimOffer} onOpenDealsList={onOpenDealsList} /> : page
 }

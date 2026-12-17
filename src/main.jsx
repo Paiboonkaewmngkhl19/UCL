@@ -115,21 +115,24 @@ function deviceSteps(flow, device) {
   return (device === 'Mobile' ? flow.mobileSteps : flow.tvSteps) ?? flow.steps
 }
 
+const duoSize = { width: 669, height: 951, icon: 'phone' }
+
 function readLink() {
   const params = new URLSearchParams(window.location.search)
-  const device = params.get('device') === 'mobile' ? 'Mobile' : 'TV'
+  const duo = params.get('device') === 'duo'
+  const device = duo || params.get('device') === 'mobile' ? 'Mobile' : 'TV'
   const requestedFlow = flows.findIndex(item => slug(item.name) === params.get('flow'))
-  const flow = wireframeBoard ? (wireframeFlows.includes(requestedFlow) ? requestedFlow : wireframeFlows[0]) : device === 'Mobile' ? (flows[requestedFlow]?.mobileSteps ? requestedFlow : mobileFlowIndex) : Math.max(0, requestedFlow === mobileFlowIndex ? 0 : requestedFlow)
+  const flow = duo && !flows[requestedFlow]?.mobileSteps ? wireframeFlows[1] : wireframeBoard ? (wireframeFlows.includes(requestedFlow) ? requestedFlow : wireframeFlows[0]) : device === 'Mobile' ? (flows[requestedFlow]?.mobileSteps ? requestedFlow : mobileFlowIndex) : Math.max(0, requestedFlow === mobileFlowIndex ? 0 : requestedFlow)
   const requestedScreen = params.get('screen') ?? (device === 'Mobile' && params.get('mobile-ui') === 'myais' ? 'package-list' : null)
   const step = Math.max(0, deviceSteps(flows[flow], device).findIndex(id => slug(screens[id].title) === requestedScreen))
   const partner = params.get('partner') ??
     (screens[deviceSteps(flows[flow], device)[step]].Component === ActivationManualCheck ? 'viu' : null)
-  return { device, flow, step, league: getSportsLeague(params.get('league')).id, team: getSportsTeam(params.get('team')).id, activationDevice: params.get('activation-device') === 'mobile' ? 'mobile' : 'tv', mobileVersion: params.get('mobile-ui') === 'myais' ? 'myais' : 'play', partner: isActivationPartner(partner) ? partner : defaultPartner, filterVersion: params.get('filters') === 'original' ? 'original' : 'new' }
+  return { device, duo, flow, step, league: getSportsLeague(params.get('league')).id, team: getSportsTeam(params.get('team')).id, activationDevice: params.get('activation-device') === 'mobile' ? 'mobile' : 'tv', mobileVersion: params.get('mobile-ui') === 'myais' ? 'myais' : 'play', partner: isActivationPartner(partner) ? partner : defaultPartner, filterVersion: params.get('filters') === 'original' ? 'original' : 'new' }
 }
 
-function previewLink(device, flow, screen, filterVersion, partner, mobileVersion, activationDevice, league, team) {
+function previewLink(device, flow, screen, filterVersion, partner, mobileVersion, activationDevice, league, team, duo) {
   const url = new URL(window.location.href)
-  url.searchParams.set('device', slug(device))
+  url.searchParams.set('device', duo ? 'duo' : slug(device))
   url.searchParams.set('flow', slug(flows[flow].name))
   if (screen === undefined) url.searchParams.delete('screen')
   else url.searchParams.set('screen', slug(screens[screen].title))
@@ -159,7 +162,7 @@ function partnerForScreen(screen, partner) {
   return partner
 }
 
-function Prototype({ screen, device, onNext, onBack, onMobileNavigate, onActivate, onOpenList, onChoosePackage, stageRef, filterVersion, mobileVersion, purchase }) {
+function Prototype({ screen, device, duo, onNext, onBack, onMobileNavigate, onActivate, onOpenList, onChoosePackage, stageRef, filterVersion, mobileVersion, purchase }) {
   const [expanded, setExpanded] = useState(false)
   const primary = useRef(null)
   const canvas = useRef(null)
@@ -167,7 +170,7 @@ function Prototype({ screen, device, onNext, onBack, onMobileNavigate, onActivat
   const restoreFocus = useRef(false)
   const [scale, setScale] = useState(1)
   const [landscape, setLandscape] = useState(false)
-  const { width, height } = landscape && device === 'Mobile' ? { width: 812, height: 375 } : devices[device]
+  const { width, height } = landscape && device === 'Mobile' ? { width: 812, height: 375 } : duo ? duoSize : devices[device]
   const isTV = device === 'TV'
 
   useEffect(() => {
@@ -251,7 +254,7 @@ function Prototype({ screen, device, onNext, onBack, onMobileNavigate, onActivat
 
   const content = screens[screen]
   const CustomScreen = purchase.hotDealsList ? HotDealsList : content.Component
-  return <div className={'device ' + (isTV ? 'television' : landscape ? 'phone phone-landscape' : 'phone')} ref={deviceRef}>
+  return <div className={'device ' + (isTV ? 'television' : landscape ? 'phone phone-landscape' : duo ? 'phone phone-duo' : 'phone')} ref={deviceRef}>
     <div className="device-window" ref={canvas} style={{ aspectRatio: width + ' / ' + height }}>
       <div className={'prototype ' + (isTV ? 'prototype-tv' : 'prototype-mobile')} style={{ width, height, transform: 'scale(' + scale + ')' }}>
         {[MobileHome, MobileSports, MobileLeagueDetail, MobileTeamDetail, MobileMatchDetail, HotDealsList, MatchSchedule].includes(CustomScreen) ? <CustomScreen isTV={isTV} primaryRef={primary} onBack={goBack} onLandscapeChange={setLandscape} {...purchase} /> : !isTV ? <React.Suspense fallback={null}><MobilePurchase screen={content.id} goTo={onMobileNavigate} version={mobileVersion} onCatalogBack={purchase.mobilePlayerCatalog ? goBack : undefined} /></React.Suspense> : CustomScreen ? <CustomScreen key={CustomScreen === PackageList ? filterVersion : undefined} primaryRef={primary} onNext={advance} onBack={goBack} onActivate={activateApps} onOpenList={onOpenList} onChoosePackage={onChoosePackage} filterVersion={filterVersion} isTV={isTV} {...purchase} onWatchPurchase={watchPurchase} /> : <>
@@ -281,6 +284,7 @@ function Prototype({ screen, device, onNext, onBack, onMobileNavigate, onActivat
 function App() {
   const [initial] = useState(readLink)
   const [device, setDevice] = useState(initial.device)
+  const [duo, setDuo] = useState(initial.duo)
   const [flow, setFlow] = useState(initial.flow)
   const [tvPreview, setTvPreview] = useState({ flow: initial.device === 'TV' ? initial.flow : 0, step: initial.device === 'TV' ? initial.step : 0 })
   const [step, setStep] = useState(initial.step)
@@ -306,10 +310,9 @@ function App() {
   const [confirmedPartners, setConfirmedPartners] = useState([])
   const [share, setShare] = useState(null)
   const [showSportsIA, setShowSportsIA] = useState(false)
-  const [sportsVersion, setSportsVersion] = useState('B')
-  const [uefaAfterLeague, setUefaAfterLeague] = useState(false)
+  const [sportsVersion, setSportsVersion] = useState('A')
   const [showLeagueLive, setShowLeagueLive] = useState(false)
-  const [showMatchSchedule, setShowMatchSchedule] = useState(false)
+  const [showMatchSchedule, setShowMatchSchedule] = useState(initial.duo)
   const [copyStatus, setCopyStatus] = useState('')
   const [revision, setRevision] = useState(0)
   const [fullscreen, setFullscreen] = useState(false)
@@ -317,15 +320,15 @@ function App() {
   const steps = deviceSteps(flows[flow], device)
   const screen = steps[step]
   const screenPartner = partnerForScreen(screens[screen].Component, partner)
-  const spec = devices[device]
+  const spec = duo ? duoSize : devices[device]
 
   useEffect(() => {
-    window.history.replaceState(window.history.state, '', previewLink(device, flow, screen, filterVersion, screenPartner, mobileVersion, activationDevice, league, team))
+    window.history.replaceState(window.history.state, '', previewLink(device, flow, screen, filterVersion, screenPartner, mobileVersion, activationDevice, league, team, duo))
     setCopyStatus('')
-  }, [device, flow, screen, filterVersion, screenPartner, mobileVersion, activationDevice, league, team])
+  }, [device, flow, screen, filterVersion, screenPartner, mobileVersion, activationDevice, league, team, duo])
 
   async function copyLink() {
-    const url = previewLink(device, flow, share === 'screen' ? screen : undefined, filterVersion, screenPartner, mobileVersion, activationDevice, league, team).href
+    const url = previewLink(device, flow, share === 'screen' ? screen : undefined, filterVersion, screenPartner, mobileVersion, activationDevice, league, team, duo).href
     try {
       await navigator.clipboard.writeText(url)
       setCopyStatus('Link copied')
@@ -364,6 +367,17 @@ function App() {
   }
 
   function switchDevice(nextDevice) {
+    const nextDuo = nextDevice === 'DUO'
+    if (nextDuo) nextDevice = 'Mobile'
+    if (nextDevice === device && nextDuo === duo) return
+    setDuo(nextDuo)
+    if (nextDuo) {
+      if (device === 'TV') setTvPreview({ flow, step })
+      setShowMatchSchedule(true)
+      reset(wireframeFlows[1])
+      setDevice('Mobile')
+      return
+    }
     if (nextDevice === device) return
     if (nextDevice === 'Mobile') {
       setTvPreview({ flow, step })
@@ -500,7 +514,7 @@ function App() {
     <header className="topbar"><div className="brand"><span><Icon name="play" size={19} /></span> PLAY Studio</div><div className="top-divider" /><span className="top-label">Prototype workspace</span><span className="mock"><i /> Mock mode</span></header>
     <main>
       <div className="intro"><div><h1>{wireframeBoard ? 'TV & Mobile Wireframes' : 'Prototype board'}</h1><p>{wireframeBoard ? 'Explore the Home and Sports wireframes.' : 'Explore and test the PLAY Plus experience across devices.'}</p></div>
-        <div className="device-switch" role="group" aria-label="Device preview">{Object.entries(devices).map(([name, data]) => <button key={name} aria-pressed={device === name} onClick={() => switchDevice(name)}><Icon name={data.icon} />{name}</button>)}</div>
+        <div className="device-switch" role="group" aria-label="Device preview">{Object.entries({ ...devices, DUO: duoSize }).map(([name, data]) => <button key={name} aria-pressed={(duo ? 'DUO' : device) === name} onClick={() => switchDevice(name)}><Icon name={data.icon} />{name}</button>)}</div>
       </div>
       <div className="workspace">
         <aside className="sidebar" aria-label="Flow browser">
@@ -531,19 +545,14 @@ function App() {
               onClick={() => setShowLeagueLive(value => !value)}>
               League LIVE <span className="schedule-toggle-track" aria-hidden="true" />
               <span className="schedule-toggle-status" aria-hidden="true">{showLeagueLive ? 'On' : 'Off'}</span>
-            </button>{device === 'TV' && screens[screen].Component === SportsMain &&
-            <button type="button" className="outline schedule-toggle" role="switch" aria-checked={uefaAfterLeague}
-              onClick={() => setUefaAfterLeague(value => !value)}>
-              UEFA after League <span className="schedule-toggle-track" aria-hidden="true" />
-              <span className="schedule-toggle-status" aria-hidden="true">{uefaAfterLeague ? 'On' : 'Off'}</span>
-            </button>}</div></>}<button className="outline" aria-expanded={share !== null} aria-controls="share-panel" onClick={() => { setShare(share === null ? 'screen' : null); setCopyStatus('') }}>Share</button><button className="outline" onClick={() => { setOfferClaimed(false); reset() }}><Icon name="reset" size={16} /> Reset flow</button></div></div>
+            </button></div></>}<button className="outline" aria-expanded={share !== null} aria-controls="share-panel" onClick={() => { setShare(share === null ? 'screen' : null); setCopyStatus('') }}>Share</button><button className="outline" onClick={() => { setOfferClaimed(false); reset() }}><Icon name="reset" size={16} /> Reset flow</button></div></div>
           {share !== null && <div className="share-panel" id="share-panel">
             <label>Link to <select value={share} onChange={event => { setShare(event.target.value); setCopyStatus('') }}><option value="screen">Current screen</option><option value="flow">Start of flow</option></select></label>
-            <input aria-label="Preview link" readOnly value={previewLink(device, flow, share === 'screen' ? screen : undefined, filterVersion, screenPartner, mobileVersion, activationDevice, league, team).href} onFocus={event => event.target.select()} />
+            <input aria-label="Preview link" readOnly value={previewLink(device, flow, share === 'screen' ? screen : undefined, filterVersion, screenPartner, mobileVersion, activationDevice, league, team, duo).href} onFocus={event => event.target.select()} />
             <button className="outline" onClick={copyLink}>Copy link</button>
             <span role="status">{copyStatus}</span>
           </div>}
-          {['Home', 'Sports'].includes(flows[flow].name) && showSportsIA && <SportsRailComparison sportsVersion={sportsVersion} key={sportsVersion + uefaAfterLeague} uefaAfterLeague={uefaAfterLeague} league={league} team={team} mobile={device === 'Mobile'} showMatchSchedule={showMatchSchedule} homeRailTitles={(device === 'Mobile' ? mobileRows : homeRows).map(row => row.title)} />}
+          {['Home', 'Sports'].includes(flows[flow].name) && showSportsIA && <SportsRailComparison sportsVersion={sportsVersion} key={sportsVersion} league={league} team={team} mobile={device === 'Mobile'} showMatchSchedule={showMatchSchedule} duo={duo} homeRailTitles={(device === 'Mobile' ? mobileRows : homeRows).map(row => row.title)} />}
           {screens[screen].Component === PackageList && !hotDealsList && <div className="filter-comparison" role="group" aria-label="Filter version">
             <span>TV filter</span>
             {['new', 'original'].map(version => <button className="outline" key={version} aria-pressed={filterVersion === version}
@@ -556,14 +565,14 @@ function App() {
           </div>}
           <div className="stage" ref={stage}>
             <div className="stage-toolbar"><span><i /> Live preview</span><button className="fullscreen" aria-label={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} title={fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'} onClick={() => fullscreen ? document.exitFullscreen() : stage.current.requestFullscreen()}><Icon name="expand" size={16} /></button></div>
-            <Prototype key={revision} screen={screen} device={device} stageRef={stage} onNext={advanceStep} onBack={previousStep} onMobileNavigate={navigateMobile} onActivate={openActivationHub} filterVersion={filterVersion} mobileVersion={mobileVersion}
+            <Prototype key={revision} screen={screen} device={device} duo={duo} stageRef={stage} onNext={advanceStep} onBack={previousStep} onMobileNavigate={navigateMobile} onActivate={openActivationHub} filterVersion={filterVersion} mobileVersion={mobileVersion}
               purchase={{
                 league,
                 hotDealsList,
+                duo,
                 sportsVersion,
                 showMatchSchedule,
                 showLeagueLive,
-                uefaAfterLeague,
                 returnPosition: returnPosition?.source === screen ? returnPosition : null,
                 onOpenMatchSchedule: button => openFromRail(MatchSchedule, 'Sports', button),
                 offerClaimed,
@@ -573,14 +582,14 @@ function App() {
                 onOpenMatch: (item, sourceButton) => {
                   const detail = device === 'Mobile' ? MobileMatchDetail : MatchDetail
                   if (screens[screen].Component === detail && selectedMatch?.title === item.title &&
-                      selectedMatch?.league === item.league && selectedMatch?.format === item.format && selectedMatch?.time === item.time) return
+                      selectedMatch?.league === item.league && selectedMatch?.format === item.format && selectedMatch?.time === item.time && item.time !== 'Live now') return
                   openFromRail(detail, 'Sports', sourceButton)
-                  setSelectedMatch(item)
+                  setSelectedMatch({ ...item, openLive: !item.format && item.time === 'Live now' })
                 },
                 mobilePlayerCatalog: railOrigin?.destination === screen && railOrigin.id === 'preview-more',
-                onOpenMobilePlayerPackages: button => wireframeBoard ? openFromRail(HotDealsList, 'Sports', button) : openFromRail(mobileScreenOffset + mobileListStep, 'Buy Package', button),
+                onOpenMobilePlayerPackages: button => wireframeBoard || duo ? openFromRail(HotDealsList, 'Sports', button) : openFromRail(mobileScreenOffset + mobileListStep, 'Buy Package', button),
                 onOpenMobileDeals: button => openFromRail(HotDealsList, flows[flow].name, button),
-                onOpenMobilePackages: event => wireframeBoard ? openFromRail(HotDealsList, flows[flow].name, event.currentTarget) : reset(mobileFlowIndex),
+                onOpenMobilePackages: event => wireframeBoard || duo ? openFromRail(HotDealsList, flows[flow].name, event.currentTarget) : reset(mobileFlowIndex),
                 onOpenHome: () => device === 'Mobile' ? reset(flows.findIndex(item => item.name === 'Home')) : openFromRail(TvHome, 'Home'),
                 onOpenMovies: wireframeBoard ? undefined : () => openFromRail(ContentDetails, 'Browse content'),
                 onOpenSports: () => device === 'Mobile' ? reset(flows.findIndex(item => item.name === 'Sports')) : openFromRail(SportsMain, 'Sports'),
@@ -614,7 +623,7 @@ function App() {
               }}
               onOpenList={() => openScreen(PackageList)} onChoosePackage={() => openPackageDetails(true)} />
           </div>
-          <div className="preview-footer"><span><Icon name={spec.icon} size={16} /> {device} <b>·</b> {spec.width} × {spec.height}</span>{device === 'TV' ? <span className="keyboard"><Icon name="keyboard" size={17} /> <kbd>↑ ↓ ← →</kbd> or <kbd>8 2 4 6</kbd> Move <kbd>Enter / 5</kbd> Select <kbd>Esc</kbd> Back</span> : <span>Tap or click to interact</span>}</div>
+          <div className="preview-footer"><span><Icon name={spec.icon} size={16} /> {duo ? 'DUO' : device} <b>·</b> {spec.width} × {spec.height}</span>{device === 'TV' ? <span className="keyboard"><Icon name="keyboard" size={17} /> <kbd>↑ ↓ ← →</kbd> or <kbd>8 2 4 6</kbd> Move <kbd>Enter / 5</kbd> Select <kbd>Esc</kbd> Back</span> : <span>Tap or click to interact</span>}</div>
         </section>
       </div>
     </main>

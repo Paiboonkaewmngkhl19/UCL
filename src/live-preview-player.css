@@ -5,7 +5,10 @@
 .live-preview-timer, .sports-main .live-preview-controls button { background: #303030e6; color: #fff; font-size: 24px; }
 .live-preview-timer { padding: 14px 20px; border-radius: 6px; }
 .sports-main .live-preview-controls button { width: 276px; min-height: 81px; border: 2px solid #ffffff1a; border-radius: 15px; font-weight: 700; }
-.live-preview-note { position: absolute; bottom: 150px; right: 84px; }
+.live-preview-package-action { position: relative; }
+.live-preview-note { display: flex; align-items: center; gap: .5em; position: absolute; right: 0; bottom: calc(100% + 10px); width: max-content; max-width: 340px; padding: 10px 14px; border-radius: 6px; background: #242424; color: #fff; font-size: 18px; }
+.live-preview-note-icon { display: inline-grid; flex: none; place-items: center; width: 1.2em; height: 1.2em; border: 1px solid currentColor; border-radius: 50%; font-weight: 700; line-height: 1; }
+.mobile-live-player .live-preview-note { bottom: calc(100% + 6px); max-width: 240px; padding: 6px 8px; font-size: 11px; }
 
 .live-preview-ended { position: relative; height: 100%; padding: 72px 12.2% 68px 10%; background: #080909; }
 .live-preview-ended header { position: relative; margin-bottom: 52px; }

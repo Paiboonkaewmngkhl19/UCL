@@ -160,7 +160,7 @@ export default function TvHome({ primaryRef, onOpenSports, onOpenMovies, onOpenL
         <div className={offerBanner ? "sports-promo-actions" : "tv-home-actions"}>
           <button type="button" className={offerBanner ? "sports-promo-subscribe" : "tv-home-primary"} ref={primaryRef} tabIndex={previewTitle ? -1 : 0} data-remote="home-play"
             data-left="home-nav-1" data-right={current.offer ? 'home-slide-' + slide : 'home-remind'} data-down="home-row-0-0"
-            onClick={() => current.offer ? showOffer('banner') : showDetail(current.title, 'Playback preview')}>{current.offer ? 'Claim' : 'Play'}</button>
+            onClick={() => current.offer ? showOffer('banner') : showDetail(current.title, 'Playback preview')}>{current.offer ? 'Redeem' : 'Play'}</button>
           {!current.offer && <button type="button" tabIndex={previewTitle ? -1 : 0} data-remote="home-remind" data-left="home-play"
             data-right={'home-slide-' + slide} data-down="home-row-0-0" aria-pressed={saved.includes(current.title)}
             onClick={() => setSaved(items => items.includes(current.title)

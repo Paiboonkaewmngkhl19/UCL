@@ -106,14 +106,12 @@ const leagueRails = [
     items: fillFixtureRail(matches.map((title, index) => ({ id: index, title, league, sport, image, time: ['21:00', '23:00'][index], type: 'fixture' }))) },
 ])
 
-const rows = ['live', 'sports', 'leagues', 'highlights', 'reruns', 'champions', 'epg',
+const rows = ['live', 'sports', 'champions', 'leagues', 'epg', 'highlights', 'reruns',
   ...leagueRails.map(rail => rail.id), 'schedule', 'packages', 'clubs', 'nba', 'related', 'top']
 
-function sportsRows(version, uefaAfterLeague) {
-  const order = (version === 'C' ? ['sports', 'leagues', 'live', ...rows.slice(3)] : rows)
-    .flatMap(row => row === 'bundesligaHighlight' ? ['bundesligaLive', row] : [row])
-  return uefaAfterLeague ? order.filter(row => row !== 'champions' && row !== 'epg')
-    .flatMap(row => row === 'leagues' ? [row, 'champions', 'epg'] : [row]) : order
+function sportsRows(version) {
+  const order = version === 'A' || version === 'C' ? ['sports', 'live', ...rows.slice(2)] : rows
+  return order.flatMap(row => row === 'bundesligaHighlight' ? ['bundesligaLive', row] : [row])
 }
 
 export function SportsImage({ name, className, ...props }) {
@@ -361,12 +359,12 @@ export function PackageOfferFlow({ active, screen, onClose, directOtp = false, p
     <div className="checkout-actions">
       <button className="checkout-cancel" type="button" data-remote="offer-cancel" data-right="offer-otp" onClick={onClose}>Cancel</button>
       <button className="checkout-primary" type="button" ref={closeButton} data-remote="offer-otp" data-left="offer-cancel"
-        onClick={() => setOfferStep('otp')}><span>Claim</span></button>
+        onClick={() => setOfferStep('otp')}><span>Redeem</span></button>
     </div>
   </CheckoutModal>
 }
 
-export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenLeague, onOpenTeam, onOpenHome, onOpenMatch, offerClaimed, onClaimOffer, onOpenDealsList, showMatchSchedule, showLeagueLive, uefaAfterLeague, onOpenMatchSchedule, sportsVersion }) {
+export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenLeague, onOpenTeam, onOpenHome, onOpenMatch, offerClaimed, onClaimOffer, onOpenDealsList, showMatchSchedule, showLeagueLive, onOpenMatchSchedule, sportsVersion }) {
   const [heroIndex, setHeroIndex] = useState(0)
   const [adAfter] = useState(() => returnPosition?.adAfter ?? 1 + Math.floor(Math.random() * 3))
   const [adSeen, setAdSeen] = useState(returnPosition?.adSeen ?? false)
@@ -381,6 +379,8 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
   const opener = useRef(null)
   const category = sport === 'Boxing' ? 'Thai Boxing' : sport
   const shownFixtures = sport === 'All' ? fixtures : fixtures.filter(item => item.sport === category)
+  const categoriesFirst = sportsVersion === 'A' || sportsVersion === 'C'
+  const liveFixtures = categoriesFirst ? shownFixtures : fixtures
   const replays = fillFixtureRail(shownFixtures)
   const shownLeagues = sport === 'All' ? leagues : leagues.filter(item => item.sport === category)
   const featured = sport === 'All' || sport === 'Football' ? leagueFixtures(getSportsLeague('champions')) : []
@@ -398,12 +398,12 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
   const deals = hotDealsItems(offerClaimed)
   const itemCounts = {
     ...Object.fromEntries(shownLeagueRails.map(rail => [rail.id, rail.items.length])),
-    live: fixtures.length, sports: sportNames.length, leagues: shownLeagues.length,
+    live: liveFixtures.length, sports: sportNames.length, leagues: shownLeagues.length,
     highlights: replays.length, reruns: replays.length, champions: featured.length, epg: featured.length ? guidePrograms.length + 1 : 0,
     schedule: showMatchSchedule ? schedules.length : 0, packages: deals.length, related: related.length, top: 1,
     ...Object.fromEntries(teamRows.map(([id, , names]) => [id, names.length])),
   }
-  const visibleRows = sportsRows(sportsVersion, uefaAfterLeague).filter(row => itemCounts[row])
+  const visibleRows = sportsRows(sportsVersion).filter(row => itemCounts[row])
   const [row, position] = focusedId.split('-')
   const tile = Number(position)
   const guideProgram = guidePrograms[tile - 1]
@@ -419,7 +419,7 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
   const replayFocused = row === 'highlights' || row === 'reruns' || leagueRail?.mode === 'highlights'
   const sectionBackground = row === 'epg' ? 'champions' : championsFocused || packagesFocused ? row : null
   const preview = marketing ? promotion : leagueRail?.items[tile] ?? ({
-    live: fixtures[tile],
+    live: liveFixtures[tile],
     sports: {
       title: tile === 0 ? 'All Sport' : sportNames[tile],
       context: 'Browse matches and tournaments',
@@ -501,27 +501,22 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
   function chooseNavigation(index) {
     if (index === 1) onOpenHome()
     else if (index === 4) onBack()
-    else if (index === 2) focusItem(featured.length ? 'epg-0' : 'live-0')
+    else if (index === 2) focusItem(featured.length ? 'epg-0' : liveFixtures.length ? 'live-0' : entryId)
     else if (index === 3) focusItem(entryId)
-    else if (index === 5) focusItem(shownFixtures.length ? 'highlights-0' : 'live-0')
+    else if (index === 5) focusItem(shownFixtures.length ? 'highlights-0' : liveFixtures.length ? 'live-0' : entryId)
     else showDetails({ title: navigation[index], type: index === 0 ? 'search' : 'settings' })
   }
 
   function fixtureRail(row, items, title, mode) {
     return <ProjectedRail title={title}>{items.map((item, index) =>
-      <FixtureCard key={item.id} item={item} mode={mode} navigationProps={rowNavigation(row, index)} onChoose={mode === 'live' ? item => onOpenMatch(row === 'live' && index === 1 ? { ...item, sponsoredPreview: true } : item) : item => {
+      <FixtureCard key={item.id} item={item} mode={mode} navigationProps={rowNavigation(row, index)} onChoose={mode === 'live' ? item => onOpenMatch(row === 'live' && item === fixtures[1] ? { ...item, sponsoredPreview: true } : item) : item => {
         if (mode === 'highlights' || mode === 'reruns') onOpenMatch({ ...item, format: mode })
         else showDetails(item)
       }} />)}</ProjectedRail>
   }
 
-  const heroNext = sportsVersion === 'C' ? 'sports-' + sportNames.indexOf(sport) : 'live-0'
-  const liveRail = fixtureRail('live', fixtures, 'LIVE & Upcoming', 'live')
-  const uefaRails = featured.length > 0 && <>
-    <ChampionsRail items={featured} focused={sectionBackground === 'champions'}
-      navigationFor={index => rowNavigation('champions', index)} onChoose={onOpenMatch} />
-    <TvGuideRail navigationFor={index => rowNavigation('epg', index)} onChoose={showDetails} />
-  </>
+  const heroNext = categoriesFirst ? 'sports-' + sportNames.indexOf(sport) : 'live-0'
+  const liveRail = liveFixtures.length > 0 && fixtureRail('live', liveFixtures, 'LIVE & Upcoming', 'live')
   const screen = <article ref={page} className="sports-main" aria-label="Sports Main" data-ad-after={adAfter} data-ad-seen={adSeen} onFocus={scrollToItem}>
     <div className={'sports-hero' + (marketing ? ' sports-hero-marketing' : '') + (sectionBackground === 'champions' ? ' sports-hero-uefa' : '') + (packagesFocused ? ' sports-hero-packages' : '') + (teamFocused ? ' sports-hero-team' : '')} aria-hidden="true">
       <div key={sectionBackground ?? (marketing ? promotion.image : focusedId)}
@@ -587,20 +582,21 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
     </section>
     <div className="sports-scroll" ref={view}>
       <div className="sports-rows">
-        {sportsVersion !== 'C' && liveRail}
+        {!categoriesFirst && liveRail}
         <ProjectedRail className="sports-chip-row">{sportNames.map((name, index) => <button type="button" className="sports-category" key={name}
           {...rowNavigation('sports', index)} data-sport={name} aria-pressed={sport === name} onFocus={() => setSport(name)} onClick={event => event.currentTarget.focus()}>
           {index > 0 && <SportsImage name="category" />}{name === 'All' ? 'All Sport' : name}
         </button>)}</ProjectedRail>
+        {categoriesFirst && liveRail}
+        {featured.length > 0 && <ChampionsRail items={featured} focused={sectionBackground === 'champions'}
+          navigationFor={index => rowNavigation('champions', index)} onChoose={onOpenMatch} />}
         {shownLeagues.length > 0 && <ProjectedRail title="League & Tournament">{shownLeagues.map((item, index) =>
           <LogoCard key={item.id} item={item} navigationProps={rowNavigation('leagues', index)}
             live={showLeagueLive && liveLeagueIds.includes(item.id)}
             onChoose={league => onOpenLeague(league.id)} />)}</ProjectedRail>}
-        {uefaAfterLeague && uefaRails}
-        {sportsVersion === 'C' && liveRail}
+        {guidePrograms.length > 0 && <TvGuideRail navigationFor={index => rowNavigation('epg', index)} onChoose={showDetails} />}
         {shownFixtures.length > 0 && fixtureRail('highlights', replays, 'Highlight', 'highlights')}
         {shownFixtures.length > 0 && fixtureRail('reruns', replays, 'Rerun', 'reruns')}
-        {!uefaAfterLeague && uefaRails}
         {shownLeagueRails.map(rail => <React.Fragment key={rail.id}>
           {fixtureRail(rail.id, rail.items, rail.title, rail.mode)}
         </React.Fragment>)}
@@ -782,19 +778,20 @@ const sportsRailTitles = {
     ...Object.fromEntries(leagueRails.map(({ id, title }) => [id, title])),
   }
 
-export function mobileSportsRails(sport, showMatchSchedule) {
+export function mobileSportsRails(sport, showMatchSchedule, duo) {
   const category = sport === 'Boxing' ? 'Thai Boxing' : sport
   const all = sport === 'All'
   const shown = all ? fixtures : fixtures.filter(item => item.sport === category)
   const ucl = all || sport === 'Football'
   const replays = fillFixtureRail(shown)
   const content = {
-    live: ['live', fixtures],
+    live: ['live', shown],
     sports: ['sports', sportNames],
     leagues: ['leagues', all ? leagues : leagues.filter(item => item.sport === category)],
     highlights: ['highlight', replays],
     reruns: ['landscape', replays],
     champions: ['ucl', ucl ? leagueFixtures(getSportsLeague('champions')) : []],
+    epg: ['guide', ucl ? tvGuidePrograms : []],
     schedule: ['landscape', showMatchSchedule ? schedules : []],
     bundesligaLive: ['live', ucl ? leagueFixtures(getSportsLeague('bundesliga')) : []],
     packages: ['deals', [...packages, seeAllPackages]],
@@ -804,8 +801,9 @@ export function mobileSportsRails(sport, showMatchSchedule) {
     ...Object.fromEntries(leagueRails.filter(rail => all || rail.sport === category)
       .map(rail => [rail.id, [rail.mode === 'live' ? 'match' : 'highlight', rail.items]])),
   }
-  return sportsRows().filter(id => content[id]?.[1].length).map(id => ({
-    id, title: sportsRailTitles[id], kind: content[id][0], items: content[id][1],
+  const order = duo ? ['live', 'sports', 'leagues', 'champions', 'highlights', 'reruns', 'schedule', 'packages'] : sportsRows('A')
+  return order.filter(id => content[id]?.[1].length).map(id => ({
+    id, title: duo && id === 'sports' ? 'Browse by Sport' : sportsRailTitles[id], kind: content[id][0], items: content[id][1],
     mode: id === 'highlights' || id === 'reruns' ? id : leagueRails.find(rail => rail.id === id)?.mode,
   }))
 }
@@ -817,7 +815,7 @@ function moveRail(order, from, to) {
   return reordered
 }
 
-export function SportsRailComparison({ league: leagueId, team: teamId, homeRailTitles, showMatchSchedule, mobile, sportsVersion, uefaAfterLeague }) {
+export function SportsRailComparison({ league: leagueId, team: teamId, homeRailTitles, showMatchSchedule, mobile, sportsVersion, duo }) {
   const [orders, setOrders] = useState({})
   const [dropTarget, setDropTarget] = useState(null)
   const dragged = useRef(null)
@@ -825,7 +823,7 @@ export function SportsRailComparison({ league: leagueId, team: teamId, homeRailT
   const team = getSportsTeam(teamId).title
   const columns = [
     ['Home', 'TV Home', homeRailTitles],
-    ['Sports Main', 'All Sport', mobile ? mobileSportsRails('All', showMatchSchedule).map(row => row.title) : sportsRows(sportsVersion, uefaAfterLeague).filter(id => sportsRailTitles[id] && (id !== 'schedule' || showMatchSchedule)).map(id => sportsRailTitles[id])],
+    ['Sports Main', 'All Sport', mobile ? mobileSportsRails('All', showMatchSchedule, duo).map(row => row.title) : sportsRows(sportsVersion).filter(id => sportsRailTitles[id] && (id !== 'schedule' || showMatchSchedule)).map(id => sportsRailTitles[id])],
     ['League Detail', league.title, detailSections(league, leagueFixtures(league), false).map(section => section.title)],
     ['Team Detail', team, detailSections(league, teamFixtures(team, league), true).map(section => section.title)],
   ]

@@ -23,10 +23,13 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
   const [mobilePanel, setMobilePanel] = useState(null)
   const [favorite, setFavorite] = useState(false)
   const primary = useRef(null)
-  const expired = (showOffers || seconds === 0) && !unlocked
-  const heading = skipPreview && adsLeft === 4 ? 'Get access to watch' : 'Your free preview has ended'
+  const previewEnded = !sponsorActive && seconds === 0
+  const expired = (showOffers || (skipPreview && adsLeft === 4)) && !unlocked
+  const [showRedeemHint, setShowRedeemHint] = useState(playbackLabel === 'LIVE' && !skipPreview && !initialOffers)
+  const heading = previewEnded && !skipPreview ? 'Your free preview has ended' : 'Get access to watch'
   const available = options.filter(option => option.id !== 'offer' || !offerClaimed)
   const canContinue = selected !== 'ad' || adsLeft > 0
+  const offerAction = selected === 'offer' ? 'Redeem' : 'Continue'
 
   useLayoutEffect(() => {
     if (!mobile) return
@@ -34,9 +37,15 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
     return () => onLandscapeChange(false)
   }, [mobile, expired, onLandscapeChange])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!otp) primary.current?.focus({ preventScroll: true })
-  }, [expired, otp, unlocked])
+  }, [expired, otp, unlocked, previewEnded])
+
+  useEffect(() => {
+    if (!showRedeemHint) return
+    const timer = window.setTimeout(() => setShowRedeemHint(false), 3000)
+    return () => window.clearTimeout(timer)
+  }, [showRedeemHint])
 
   useEffect(() => {
     if (showOffers) return
@@ -80,6 +89,13 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
     </div>
   </div>
 
+  const packageButton = <div className="live-preview-package-action">
+    {showRedeemHint && <span className="live-preview-note" id="preview-redeem-hint" role="tooltip"><span className="live-preview-note-icon" aria-hidden="true">i</span>Redeem offers to watch content</span>}
+    <button type="button" ref={primary} data-remote="preview-packages" data-left={mobile ? undefined : 'preview-player-back'}
+      aria-describedby={showRedeemHint ? 'preview-redeem-hint' : undefined}
+      onClick={() => { setMobilePanel(null); setShowOffers(true) }}>View Packages</button>
+  </div>
+
   const screen = <section className={'sports-main live-preview-player' + (mobile ? ' mobile-live-player' : '')} aria-label={expired ? heading : (unlocked ? 'Player · ' : 'Live preview · ') + title} onKeyDown={event => {
     if (event.key !== 'Escape' && event.key !== 'Backspace') return
     event.preventDefault()
@@ -119,7 +135,7 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
           <details><summary>Terms and Conditions</summary><small>Free offer for AIS Postpaid. UCL Pass renews monthly. Watch ads for another 5 seconds of preview.</small></details>
         </div>
         <button type="button" data-remote="preview-more" onClick={onOpenDealsList}>View more packages</button>
-        <button className="mobile-player-continue" type="button" disabled={!canContinue} onClick={continueWatching}>Continue</button>
+        <button className="mobile-player-continue" type="button" disabled={!canContinue} onClick={continueWatching}>{offerAction}</button>
       </div>
     </> : expired ? <div className="live-preview-ended">
       <header>
@@ -151,7 +167,7 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
         <button type="button" data-remote="preview-more" data-up={'preview-' + available.at(-1).id}
           data-right={canContinue ? 'preview-continue' : undefined} onClick={onOpenDealsList}>View more packages</button>
         <button type="button" data-remote="preview-continue" data-up={'preview-' + selected}
-          data-left="preview-more" disabled={!canContinue} onClick={continueWatching}>Continue</button>
+          data-left="preview-more" disabled={!canContinue} onClick={continueWatching}>{offerAction}</button>
       </div>
     </div> : <>
       <SportsImage name="placeholder" className="live-preview-art" />
@@ -176,8 +192,8 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
           {!unlocked && <div className="live-preview-controls">
             {sponsorActive
               ? <span className="live-preview-timer">Free to watch until {new Date(sponsorEnd).toLocaleTimeString('en-GB')} · Presented by SPONSOR</span>
-              : <span className="live-preview-timer" role="timer">You have 00:{String(seconds).padStart(2, '0')} of free preview left</span>}
-            <button type="button" ref={primary} data-remote="preview-packages" onClick={() => { setMobilePanel(null); setShowOffers(true) }}>View Packages</button>
+              : <span className="live-preview-timer" role="timer">{previewEnded ? 'Free preview ended' : 'You have 00:' + String(seconds).padStart(2, '0') + ' of free preview left'}</span>}
+            {packageButton}
           </div>}
           <div className="mobile-live-progress">
             <span>04:00</span><progress aria-label="Playback progress" value={97} max={100} /><span>05:30</span>
@@ -194,12 +210,16 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
           </div>
         </div>
       </> : <>
+        <button type="button" className="live-player-round live-player-back" aria-label="Back"
+          data-remote="preview-player-back" data-right="preview-packages" onClick={onBack}>
+          <span className="live-player-chevron" aria-hidden="true" />
+        </button>
         <span className="live-preview-brand">▷ AISPLAY{sponsorActive && <span className="live-preview-sponsor">SPONSOR</span>}</span>
         <div className="live-preview-controls">
           {sponsorActive
             ? <span className="live-preview-timer">Free to watch until {new Date(sponsorEnd).toLocaleTimeString('en-GB')} · Presented by SPONSOR</span>
-            : <span className="live-preview-timer" role="timer">You have 00:{String(seconds).padStart(2, '0')} of free preview left</span>}
-          <button type="button" ref={primary} data-remote="preview-packages" onClick={() => setShowOffers(true)}>View Packages</button>
+            : <span className="live-preview-timer" role="timer">{previewEnded ? 'Free preview ended' : 'You have 00:' + String(seconds).padStart(2, '0') + ' of free preview left'}</span>}
+          {packageButton}
         </div>
       </>}
     </>}
