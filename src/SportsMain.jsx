@@ -789,7 +789,7 @@ const sportsRailTitles = {
     ...Object.fromEntries(leagueRails.map(({ id, title }) => [id, title])),
   }
 
-export function mobileSportsRails(sport, showMatchSchedule, duo) {
+export function mobileSportsRails(sport, showMatchSchedule) {
   const category = sport === 'Boxing' ? 'Thai Boxing' : sport
   const all = sport === 'All'
   const shown = all ? fixtures : fixtures.filter(item => item.sport === category)
@@ -812,9 +812,8 @@ export function mobileSportsRails(sport, showMatchSchedule, duo) {
     ...Object.fromEntries(leagueRails.filter(rail => all || rail.sport === category)
       .map(rail => [rail.id, [rail.mode === 'live' ? 'match' : 'highlight', rail.items]])),
   }
-  const order = duo ? ['live', 'sports', 'leagues', 'champions', 'highlights', 'reruns', 'schedule', 'packages'] : sportsRows('A')
-  return order.filter(id => content[id]?.[1].length).map(id => ({
-    id, title: duo && id === 'sports' ? 'Browse by Sport' : sportsRailTitles[id], kind: content[id][0], items: content[id][1],
+  return sportsRows('A').filter(id => content[id]?.[1].length).map(id => ({
+    id, title: sportsRailTitles[id], kind: content[id][0], items: content[id][1],
     mode: id === 'highlights' || id === 'reruns' ? id : leagueRails.find(rail => rail.id === id)?.mode,
   }))
 }
@@ -826,7 +825,7 @@ function moveRail(order, from, to) {
   return reordered
 }
 
-export function SportsRailComparison({ league: leagueId, team: teamId, homeRailTitles, showMatchSchedule, mobile, sportsVersion, duo }) {
+export function SportsRailComparison({ league: leagueId, team: teamId, homeRailTitles, showMatchSchedule, mobile, sportsVersion }) {
   const [orders, setOrders] = useState({})
   const [dropTarget, setDropTarget] = useState(null)
   const dragged = useRef(null)
@@ -834,7 +833,7 @@ export function SportsRailComparison({ league: leagueId, team: teamId, homeRailT
   const team = getSportsTeam(teamId).title
   const columns = [
     ['Home', 'TV Home', homeRailTitles],
-    ['Sports Main', 'All Sport', mobile ? mobileSportsRails('All', showMatchSchedule, duo).map(row => row.title) : sportsRows(sportsVersion).filter(id => sportsRailTitles[id] && (id !== 'schedule' || showMatchSchedule)).map(id => sportsRailTitles[id])],
+    ['Sports Main', 'All Sport', mobile ? mobileSportsRails('All', showMatchSchedule).map(row => row.title) : sportsRows(sportsVersion).filter(id => sportsRailTitles[id] && (id !== 'schedule' || showMatchSchedule)).map(id => sportsRailTitles[id])],
     ['League Detail', league.title, detailSections(league, leagueFixtures(league), false).map(section => section.title)],
     ['Team Detail', team, detailSections(league, teamFixtures(team, league), true).map(section => section.title)],
   ]

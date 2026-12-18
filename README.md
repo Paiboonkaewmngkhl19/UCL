@@ -9,11 +9,11 @@ npm ci
 npm run dev
 ```
 
-- [Full board](http://127.0.0.1:5173/)
-- [TV and Mobile wireframes only](http://127.0.0.1:5173/?view=wireframe)
+- [TV and Mobile wireframes](http://127.0.0.1:5173/?view=wireframe)
 - [Open Mobile Sports directly](http://127.0.0.1:5173/?view=wireframe&device=mobile&flow=sports&screen=sports-main)
+- [Open the TV Player directly](http://127.0.0.1:5173/?view=wireframe&device=tv&flow=player&screen=player)
 
-The wireframe view shows Home and Sports with both device selectors, IA and Share. Its package shortcuts open the lo-fi Package / Offer / Points screen. The full board also includes the purchase and activation demos. Both views use one build. The wireframe URL limits what the board displays and is public if the deployment is public.
+The board shows Home and Sports for TV and Mobile, and the Player flow (Player and Mini-EPG) for TV, with IA and Share. Package shortcuts open the lo-fi Package / Offer / Points screen. The board is public if the deployment is public.
 
 ## Publish or update
 

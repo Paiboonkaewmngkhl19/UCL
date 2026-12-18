@@ -81,7 +81,7 @@ export function MobileMatchDetail(props) {
   return <MobileHome {...props} sports matchDetail={props.match ?? sampleMatch} />
 }
 
-export default function MobileHome({ offerClaimed, onClaimOffer, sports = false, duo = false, leagueDetail, teamDetail, matchDetail, onBack, onOpenLeague, onOpenTeam, onOpenMatch, onOpenSports, onOpenHome, onOpenMobilePackages, onOpenMobilePlayerPackages, onOpenMobileDeals, onOpenMatchSchedule, onLandscapeChange, showMatchSchedule, showLeagueLive, returnPosition }) {
+export default function MobileHome({ offerClaimed, onClaimOffer, sports = false, leagueDetail, teamDetail, matchDetail, onBack, onOpenLeague, onOpenTeam, onOpenMatch, onOpenSports, onOpenHome, onOpenMobilePackages, onOpenMobilePlayerPackages, onOpenMobileDeals, onOpenMatchSchedule, onLandscapeChange, showMatchSchedule, showLeagueLive, returnPosition }) {
   const [player, setPlayer] = useState(returnPosition?.id === 'preview-more' ? 'offers' : matchDetail?.openLive ? 'preview' : null)
   const [selection, setSelection] = useState(null)
   const [slide, setSlide] = useState(0)
@@ -101,9 +101,8 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
     { id: 'matches', title: 'LIVE & Upcoming Match', kind: 'live', items: relatedMatchFixtures(matchDetail) },
     { id: 'highlights', title: 'Highlight', kind: 'highlight', mode: 'highlights', items: [matchDetail] },
     { id: 'reruns', title: 'Rerun', kind: 'landscape', mode: 'reruns', items: [matchDetail] },
-  ] : leagueDetail ? mobileDetailRails(leagueDetail, teamDetail?.title) : sports ? mobileSportsRails(sport, showMatchSchedule, duo) : mobileRows
+  ] : leagueDetail ? mobileDetailRails(leagueDetail, teamDetail?.title) : sports ? mobileSportsRails(sport, showMatchSchedule) : mobileRows
   const detailTitle = matchDetail?.title ?? teamDetail?.title ?? leagueDetail?.title
-  const duoLanding = duo && sports && !detailTitle
   const featured = slides[slide]
   const isSaved = saved.includes(featured)
   const promotion = sports && !detailTitle ? promotions[slide] : null
@@ -158,7 +157,7 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
     onBack={matchDetail.openLive ? onBack : () => setPlayer(null)} offerClaimed={offerClaimed} onClaimOffer={onClaimOffer}
     onOpenDealsList={event => onOpenMobilePlayerPackages(event.currentTarget)} />
 
-  return <article className={'mobile-home' + (duoLanding ? ' duo-sports' : '')} aria-label={matchDetail ? "Mobile Match Detail" : teamDetail ? "Mobile Team Detail" : leagueDetail ? "Mobile League Detail" : sports ? "Mobile Sports" : "Mobile Home"}>
+  return <article className="mobile-home" aria-label={matchDetail ? "Mobile Match Detail" : teamDetail ? "Mobile Team Detail" : leagueDetail ? "Mobile League Detail" : sports ? "Mobile Sports" : "Mobile Home"}>
     <div className="mobile-home-feed" ref={feed} inert={Boolean(claimStep)}>
       {detailTitle ? <header className="mobile-league-header">
         <button type="button" className="mobile-league-back" aria-label="Back" onClick={onBack}>
@@ -176,7 +175,7 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
           </div>
         </div>
         <nav aria-label="Browse Home">
-          {(duoLanding ? [['All Channels', 'channel'], ['Sports', 'live'], ['News', 'channel'], ['Movies', 'poster']] : categories).map(([label, kind]) => <button type="button" key={label} aria-current={menu === label ? 'page' : undefined}
+          {categories.map(([label, kind]) => <button type="button" key={label} aria-current={menu === label ? 'page' : undefined}
             onClick={() => {
               setMenu(label)
               if (label === 'Sports' && !sports) onOpenSports()
@@ -212,17 +211,15 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
           <p>{teamDetail ? 'Follow ' + detailTitle + ' for live matches, upcoming fixtures, highlights and replays.'
             : 'Live matches, upcoming fixtures, highlights and replays'}</p>
         </div>
-      </section> : <section className="mobile-home-hero" aria-label="Featured content" data-sales={Boolean(promotion?.offer && !duoLanding)}>
-        {duoLanding ? <div className="duo-feature-art" aria-hidden="true" /> : promotion && <SportsImage name={promotion.image} className="mobile-sports-promotion" />}
-        {promotion?.offer && !duoLanding && <SportsCampaignPrices />}
+      </section> : <section className="mobile-home-hero" aria-label="Featured content" data-sales={Boolean(promotion?.offer)}>
+        {promotion && <SportsImage name={promotion.image} className="mobile-sports-promotion" />}
+        {promotion?.offer && <SportsCampaignPrices />}
         <div className="mobile-home-feature">
-          {duoLanding && <small>FEATURED</small>}
           <h1>{featured}</h1>
           {promotion && <p>{promotion.detail}</p>}
           {promotion ? <div>
-            {promotion.offer && !duoLanding && <button type="button" onClick={onOpenMobilePackages}>Subscribe</button>}
+            {promotion.offer && <button type="button" onClick={onOpenMobilePackages}>Subscribe</button>}
             <button type="button" onClick={() => feed.current.querySelector('[data-kind="live"]')?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })}>Explore</button>
-            {promotion.offer && duoLanding && <button type="button" onClick={onOpenMobilePackages}>Subscribe</button>}
           </div> : featured === offerTitle ? <div>
             <button type="button" onClick={openClaim}>Redeem</button>
           </div> : <div>
@@ -282,13 +279,13 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
       </section>)}
     </div>
     <nav className="mobile-home-bottom" aria-label="Mobile navigation" inert={Boolean(claimStep)}>
-      {(duoLanding ? ['Home', 'TV', 'Shorts', 'My List', 'Settings'] : ['Home', 'TV', 'My List', 'Settings']).map((label, index) => <button type="button" key={label}
+      {['Home', 'TV', 'My List', 'Settings'].map((label, index) => <button type="button" key={label}
         aria-current={index === 0 && !sports ? 'page' : undefined} onClick={() => {
           if (index === 0 && sports) onOpenHome()
           else if (index === 0) feed.current.scrollTo({ top: 0, behavior: scrollBehavior() })
           else if (index === 1) feed.current.querySelector(sports ? '[data-kind="live"]' : '[data-kind="channel"]').scrollIntoView({ block: 'nearest', behavior: scrollBehavior() })
           else setSelection(label === 'My List' && saved.length ? saved.join(' · ') : label)
-        }}><span aria-hidden="true">{({ Home: '⌂', TV: '▣', Shorts: 'ϟ', 'My List': '▤', Settings: '⚙' })[label]}</span><span>{label}</span></button>)}
+        }}><span aria-hidden="true">{({ Home: '⌂', TV: '▣', 'My List': '▤', Settings: '⚙' })[label]}</span><span>{label}</span></button>)}
     </nav>
     {selection && <div className="mobile-home-selection" role="dialog" aria-label={selection}>
       <strong>{selection}</strong>

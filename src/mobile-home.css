@@ -115,22 +115,3 @@
 
 .mobile-home .sports-league-live { top: 4px; left: 4px; padding: 2px 4px; font-size: 9px; }
 .mobile-league-header h1 { margin: 0; font-size: 16px; }
-
-.duo-sports { grid-template-rows: minmax(0, 1fr) 97px; }
-.duo-sports .mobile-home-top { height: 84px; padding: 18px 24px 0; }
-.duo-sports .mobile-home-header nav { height: 40px; justify-content: center; gap: 24px; padding-block: 0; }
-.duo-sports .mobile-home-hero { height: 476px; background: #212121; }
-.duo-feature-art { position: absolute; inset: 140px 24px auto; height: 178px; border-radius: 10px; background: #3c3c3c; }
-.duo-sports .mobile-home-feature { inset: auto 24px 10px; }
-.duo-sports .mobile-home-feature small { color: #c4c4c4; font-size: 11px; }
-.duo-sports .mobile-home-feature h1 { margin-bottom: 6px; font-size: 30px; }
-.duo-sports .mobile-home-feature p { margin: 0 0 10px; }
-.duo-sports .mobile-home-feature button { flex: 0 0 132px; min-height: 42px; font-size: 14px; }
-.duo-sports .mobile-home-pagination { inset: auto 24px 12px auto; }
-.duo-sports .mobile-home-rail { margin-block: 20px 24px; }
-.duo-sports .mobile-home-rail h2 { margin-inline: 24px; font-size: 19px; }
-.duo-sports .mobile-home-track { gap: 12px; padding-inline: 24px; }
-.duo-sports .mobile-home-rail[data-kind="leagues"] { --tile-width: 114px; --tile-height: 105px; }
-.duo-sports .mobile-home-rail[data-kind="sports"] { --tile-width: 108px; --tile-height: 44px; }
-.duo-sports .mobile-home-rail[data-kind="highlight"] { --tile-height: 156px; }
-.duo-sports .mobile-home-bottom { grid-template-columns: repeat(5, 1fr); }

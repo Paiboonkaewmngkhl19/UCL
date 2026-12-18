@@ -170,7 +170,3 @@ kbd { background: #f3f3f3; border: 1px solid #e4e4e4; border-radius: 4px; paddin
 .phone-landscape::after { display: none; }
 .stage:fullscreen .phone-landscape { width: min(100%, calc((100dvh - 122px) * 812 / 375)); }
 .prototype-mobile:has(.mobile-live-player) { padding: 0; }
-
-.phone.phone-duo { width: 100%; max-width: 669px; }
-.phone-duo::after { display: none; }
-.stage:fullscreen .phone-duo { width: min(100%, calc((100dvh - 122px) * 669 / 951)); }

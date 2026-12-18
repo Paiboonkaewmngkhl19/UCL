@@ -59,7 +59,8 @@
 .mini-epg-category-arrow::before { content: ''; width: 12px; height: 12px; background: #000; transform: rotate(-45deg); }
 
 .mini-epg-content { position: absolute; top: 60px; bottom: 60px; left: 154px; display: flex; flex-direction: column; gap: 16px; width: 1271px; }
-.mini-epg-title { display: flex; align-items: center; height: 68px; margin: 0; padding-left: 32px; font: 500 48px/normal Inter, Arial, sans-serif; white-space: nowrap; }
+/* Scoped so the board's and Sports pages' own h2 rules do not override it. */
+.prototype .mini-epg-title { display: flex; align-items: center; height: 68px; margin: 0; padding-left: 32px; font: 500 48px/normal Inter, Arial, sans-serif; white-space: nowrap; }
 .mini-epg-list { position: relative; display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; overflow: hidden; scroll-behavior: smooth; }
 .mini-epg-empty { margin: 0; padding: 32px; color: #d9d9d9; font-size: 28px; }
 
@@ -120,6 +121,7 @@
 .mini-epg-programme, .mini-epg-now, .mini-epg-next { display: flex; flex-direction: column; justify-content: center; min-width: 1px; line-height: 1.2; text-shadow: -1px 1px 3px #0f0f0fa6; }
 .mini-epg-programme { flex: 1 0 0; gap: 4px; }
 :is(.mini-epg-programme, .mini-epg-now, .mini-epg-next) :is(small, strong) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prototype :is(.mini-epg-programme, .mini-epg-now, .mini-epg-next, .mini-epg-timebar) { font-weight: 740; }
 :is(.mini-epg-programme, .mini-epg-now) small { color: #d9d9d9; font-size: 20px; }
 :is(.mini-epg-programme, .mini-epg-now, .mini-epg-next) strong { font-size: 40px; font-weight: 500; letter-spacing: -.2px; }
 

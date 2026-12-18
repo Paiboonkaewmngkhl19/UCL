@@ -149,3 +149,4 @@
 .live-preview-modal-actions { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 0 24px; }
 .sports-main .live-preview-modal-actions button { justify-content: center; min-width: 144px; min-height: 88px; padding: 24px; border: 3px solid #ffffff33; border-radius: 12px; background: #00000003; box-shadow: 0 0 20px #00000080; backdrop-filter: blur(16px); color: #fff; font-size: 28px; font-weight: 600; line-height: 1.2; }
 .sports-main .live-preview-modal-actions button:focus { padding: 25px; border: 2px solid #ffffff1a; background: #fff; color: #141414; outline: none; }
+.live-preview-option-detail small { font-weight: 740; }
