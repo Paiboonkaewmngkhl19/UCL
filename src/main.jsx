@@ -264,7 +264,6 @@ function App() {
         <aside className="sidebar" aria-label="Flow browser">
           <h2><Icon name="layers" /> Flows</h2>
           <div className="flow-list">{Object.entries(flows).filter(([, item]) => item[device]).map(([id, item]) => <button key={id} className="flow" aria-pressed={flow === id} onClick={() => reset(id)}><span className="flow-icon"><Icon name={item.icon} /></span><span><strong>{item.name}</strong><small>{item[device].length} screens</small></span></button>)}</div>
-          <div className="screen-list"><h3>Screens</h3>{steps.map((id, index) => <button key={id} aria-current={screen === id ? 'step' : undefined} onClick={() => selectScreen(id)}><span>{String(index + 1).padStart(2, '0')}</span>{screens[id].title}</button>)}</div>
         </aside>
         <section className="preview" aria-label="Live prototype">
           <div className="preview-header"><div><h2>{screens[screen].title}</h2><p>{flows[flow].name} <span> / </span> Step {steps.indexOf(screen) + 1} of {steps.length}</p></div><div className="preview-actions">{hasIA && <button type="button" className="outline" aria-expanded={showSportsIA}

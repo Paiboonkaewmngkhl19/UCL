@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { PackageOfferFlow, SportsImage } from './SportsMain'
+import { MobileRedeem } from './Checkout'
+import { PackageOfferFlow, packages, SportsImage } from './SportsMain'
 import TvLivePlayer from './TvLivePlayer'
 import './live-preview-player.css'
 import offerBack from './assets/live-preview-offer/back.svg'
@@ -45,6 +46,7 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
   const heading = mobile ? (previewEnded && !skipPreview ? 'Your free preview has ended' : 'Get access to watch') : 'Special offer for you'
   const available = options.filter(option => option.id !== 'offer' || !offerClaimed)
   const canContinue = selected !== 'ad' || adsLeft > 0
+  const mobileRedeem = mobile && otp && selected === 'offer'
   const offerAction = selected === 'offer' ? 'Redeem' : 'Continue'
   // Back from the offers screen returns to the player it was opened from; when the offers are the first screen, it leaves the player.
   const offersOpenedFromPlayer = expired && showOffers && !initialOffers
@@ -120,7 +122,7 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
       onClick={() => { setMobilePanel(null); setShowOffers(true) }}>View Packages</button>
   </div>
 
-  const screen = <section className={'sports-main live-preview-player' + (mobile ? ' mobile-live-player' : '')} aria-label={expired ? heading : (unlocked ? 'Player · ' : 'Live preview · ') + title} onKeyDown={event => {
+  const screen = <section className={'sports-main live-preview-player' + (mobile ? ' mobile-live-player' : '')} inert={mobileRedeem || undefined} aria-label={expired ? heading : (unlocked ? 'Player · ' : 'Live preview · ') + title} onKeyDown={event => {
     if (event.key !== 'Escape' && event.key !== 'Backspace') return
     event.preventDefault()
     event.stopPropagation()
@@ -262,6 +264,15 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
       </>}
     </>}
   </section>
+
+  if (mobileRedeem) return <>
+    {screen}
+    <MobileRedeem offer={packages[0]} onClose={() => setOtp(false)} onRedeem={() => {
+      setOtp(false)
+      setUnlocked(true)
+      onClaimOffer()
+    }} />
+  </>
 
   return <PackageOfferFlow active={otp} mobile={mobile} directOtp paid={selected === 'pass'} screen={screen} onClose={claimed => {
     setOtp(false)

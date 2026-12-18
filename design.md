@@ -15,7 +15,7 @@
 | ช่องว่างระหว่างการ์ดใน rail | 24 | 8 |
 | ระยะระหว่าง rail | Sports Main และ League/Team Detail ใช้ gap 60, Home ใช้ gap 24 | แต่ละ rail ใช้ margin บน 12 และล่าง 24 |
 | ช่องว่างจากหัว rail ถึง track | Margin ใต้หัว rail 12 | Margin ใต้หัว rail 8 |
-| Hero | Sports และ Home offer สูง 580 โดยมี viewport ของ rail ด้านล่างสูง 500, Home hero ปกติสูง 640 | Home และ Sports สูง 550, League/Team intro สูงอย่างน้อย 204, Match ใช้พื้นที่ภาพด้านบนสูง 200 |
+| Hero | Sports และ Home offer สูง 580 โดยมี viewport ของ rail ด้านล่างสูง 500, Home hero ปกติสูง 640 | Home และ Sports สูง 550, พื้นหลัง Home และ Sports ไล่เข้มใต้ header และช่วงท้าย Hero, League/Team intro สูงอย่างน้อย 204, Match ใช้พื้นที่ภาพด้านบนสูง 200 |
 | Detail header | League/Team สูง 110, ปุ่ม Back วงกลม 70 × 70 | Header ติดด้านบนของ feed สูงอย่างน้อย 92, มี Back 44 × 44 และไอคอน 18 |
 
 **Rail** คือหัวข้อหนึ่งรายการกับแถวการ์ดที่เลื่อนแนวนอนได้ อยู่ในหน้าที่เลื่อนแนวตั้ง การ์ดถัดไปโผล่ที่ขอบเพื่อบอกว่ายังเลื่อนได้ กันพื้นที่รอบการ์ด TV ให้กรอบ focus แสดงได้ครบโดยไม่เลื่อนตำแหน่งการ์ด และให้ text กับรูปอยู่ในกรอบเดียวกัน
@@ -49,7 +49,7 @@
 | Channel | 180 × 180, โลโก้ 96 อยู่กึ่งกลาง | 108 × 108, วงกลม | รายการทีวีล่าสุดและช่องทีวี |
 | Sport category | กว้างอย่างน้อย 180 × สูง 130, radius 8, ไอคอน 48 | 116 × 48, radius 8 | กรอง rail ตามประเภทกีฬา |
 | Home menu และ OTT | เมนู 397 × 100, OTT 248 × 145 | ใช้แถบเมนูใน header | ทางลัดเข้าหมวดและแอป |
-| Hot Deals | 220 × 220, radius 12 | Sports 128 × 128, Home 200 × 114 | ข้อเสนอและแพ็กเกจ |
+| Hot Deals | 356 × 200, radius 12 | 220 × 124 | ข้อเสนอและแพ็กเกจ |
 | Match Schedule | 416 × 234, radius 20, label 20 | 200 × 114 แบบ landscape เมื่อเปิด toggle | ทางเข้าตารางระดับกีฬา ปิดไว้ตอนเริ่ม |
 | Home feature banner | 1608 × 400 | — | แบนเนอร์ใน feed แยกจาก Hero |
 | Home tall poster | 224 × 336 | — | rail Grab The Mic |
@@ -85,8 +85,8 @@
 | หน้า | ลำดับหลักและพฤติกรรม |
 | --- | --- |
 | Home TV | Hero → หมวดหมู่ → แอป → รายการทีวีล่าสุด → TV Guide → Upcoming → Reminder List → UCL → League & Tournament → rail คอนเทนต์และ Hot Deals |
-| Home Mobile | Hero → ที่เพิ่งรับชมล่าสุด → ฟุตบอลถ่ายทอดสด → League & Tournament → ช่องฟรี → Upcoming → Reminder List → UCL → rail คอนเทนต์และ Hot Deals |
-| Sports Main | Sales hero → หมวดกีฬา → LIVE & Upcoming → UCL → League & Tournament → TV Guide → Highlight → Rerun → Highlight/Upcoming ของ Bundesliga, NBA และ Thai League 1 → Match Schedule เมื่อเปิด toggle → Hot Deals → ทีม → Related Content → Back to Top บน TV |
+| Home Mobile | Redeem hero ก่อนรับสิทธิ์ → ที่เพิ่งรับชมล่าสุด → ฟุตบอลถ่ายทอดสด → League & Tournament → ช่องฟรี → Upcoming → Reminder List → UCL → rail คอนเทนต์และ Hot Deals |
+| Sports Main | Sales hero → หมวดกีฬา → LIVE & Upcoming → UCL → League & Tournament → TV Guide (TV เท่านั้น) → Highlight → Rerun → Highlight/Upcoming ของ Bundesliga, NBA และ Thai League 1 → Match Schedule เมื่อเปิด toggle → Hot Deals → ทีม → Related Content → Back to Top บน TV |
 | League Detail | ชื่อลีกและ description → LIVE & Upcoming → Highlight → Rerun → Team → Highlight/Rerun ของทีมตัวอย่าง → Moments of the Week → Related Content → League & Tournament |
 | Team Detail | ชื่อทีมและ description → LIVE & Upcoming → Highlight → Rerun → Related Content ใช้ LIVE ได้หนึ่งการ์ดต่อทีมและวางไว้ก่อน Upcoming |
 | Match Detail | ชื่อแมตช์, ลีก, ช่อง, เวลา/สถานะ และ CTA → LIVE & Upcoming Match → Highlight → Rerun แยกสอง rail ตามชนิดวิดีโอ |
@@ -108,7 +108,7 @@
 - **Upcoming** แสดงเวลาและ `Set Reminder` เคสที่ช่องยังไม่มีรายการให้ดูใช้ `Get Access` เคสที่ช่องกำลังฉายอีกแมตช์แสดง `Watch` และชื่อแมตช์ที่กำลังฉายบนช่องเดียวกัน
 - **TV Player** ใช้ภาพ placeholder ให้ผู้ใช้ที่ยังไม่มีแพ็กเกจดู preview 5 วินาที เมื่อหมดเวลาให้โฟกัส `View Packages` บน Player กดปุ่มนี้หรือ `Get Access` จาก Match Detail เพื่อเปิดหน้าเลือกข้อเสนอ ตัวเลือกจำลองมี Redeem ฟรี, สมัครแพ็กเกจ และดูโฆษณา Redeem ที่สำเร็จจะกลับเข้า player แบบปลดล็อก
 - **TV Redeem** ใช้ flow เดียวกันจาก Hero, Hot Deals และ Player ผ่านหน้าข้อเสนอ → OTP → Loading → Toast ใส่ตัวเลข 4 หลักใดก็ได้เพื่อทดสอบ เมื่อกรอกครบย้าย focus ไป `Done` เมื่อกดยืนยันจะแสดง Loading ประมาณ 1.8 วินาที
-- **Mobile Redeem** ใช้ bottom sheet ร่วมกันจาก Hero และ Hot Deals ใช้ padding 24 แนวตั้งและ 20 แนวนอน, gap 12, title 24, ช่อง OTP สูง 50 และปุ่มยืนยันสูงอย่างน้อย 46 กรอกเลข 4 หลักใดก็ได้เพื่อทดสอบ เมื่อสำเร็จปิด sheet และแสดง Toast
+- **Mobile Redeem** จาก Hero หรือ Hot Deals เปิด bottom sheet เงื่อนไขแบบเดียวกับ TV กด Redeem เพื่อไปหน้า OTP เต็มจอ ใช้ช่องขีดใต้ 4 หลักร่วมกับ Player กด Back กลับมาที่เงื่อนไข เมื่อยืนยันสำเร็จจะแสดง Toast
 - **Mobile Player** ใช้เฟรมแนวนอน 812 × 375 ทั้ง Preview และหลังปลดล็อก ด้านบนมี Back, ช่อง, ชื่อรายการและเวลาอยู่ซ้าย และ Switch Channels อยู่ขวา ด้านล่างเรียงข้อความ Preview กับปุ่ม View Packages → timeline → แถวไอคอน ชื่อรายการ 18 px เวลา 12 px และปุ่มวงกลม 34 × 34 ภาพวิดีโอและไอคอนรองบางตัวเป็น placeholder
 - **Preview บน TV และ Mobile** LIVE ใบแรกนับถอยหลัง 5 วินาที LIVE ใบที่สองแสดงเวลาที่ดูฟรีได้และชื่อ Sponsor โดยจำลองช่วง Sponsor 15 วินาที แล้วต่อด้วย countdown 5 วินาที เมื่อครบเวลายังคงอยู่ใน Player และโฟกัส View Packages LIVE Player แสดง tooltip Redeem offers to watch content พร้อมไอคอนเป็นเวลา 3 วินาทีเมื่อเปิด Upcoming แบบ Watch เปิดแมตช์ที่กำลังฉายในช่องเดียวกัน ส่วน Get Access เปิดหน้าเลือกข้อเสนอทันที
 - **Mobile Player access** กด View Packages เพื่อเปิด bottom sheet แนวตั้ง มีแพ็กเกจฟรี, UCL Pass และตัวเลือกดูโฆษณา เลือกแพ็กเกจฟรีแล้วใช้ปุ่ม Redeem เพื่อเข้า OTP ส่วน View more packages เปิด Mobile Package List และ Back กลับมาที่ข้อเสนอได้

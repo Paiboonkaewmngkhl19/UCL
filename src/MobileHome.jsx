@@ -2,12 +2,13 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getSportsLeague, getSportsTeam, leagueFixtures, liveLeagueIds, mobileDetailRails, mobileSportsRails, packages, promotions, seeAllPackages, SportsCampaignPrices, SportsImage } from './SportsMain'
 import { relatedMatchFixtures, sampleMatch } from './MatchDetail'
 import LivePreviewPlayer from './LivePreviewPlayer'
+import { MobileRedeem } from './Checkout'
 import './mobile-home.css'
 import { scrollBehavior } from './smoothScroll'
 
 const offer = packages[0]
 const offerTitle = offer.title + ' · ' + offer.price
-const sportsSlides = promotions.map(promotion => promotion.title)
+const sportsSlides = [...promotions.map(promotion => promotion.title), offerTitle]
 const heroSlides = [offerTitle, 'Godzilla vs Kong', 'UEFA Champions League', 'Short Drama']
 const uclMatches = leagueFixtures(getSportsLeague('champions'))
 const placeholders = (label, count = 6) => Array.from({ length: count }, (_, index) => label + ' ' + (index + 1))
@@ -38,7 +39,7 @@ export const mobileRows = [
   { title: 'Reminder List', kind: 'reminder', items: reminders },
   { title: 'UEFA Champions League · LIVE & Upcoming', kind: 'ucl', items: uclMatches },
   { title: 'ละครแนะนำของ Free flow', kind: 'poster', items: placeholders('Free flow') },
-  { title: 'ฮอทดีล', kind: 'landscape', items: [offer, ...placeholders('Hot Deal'), seeAllPackages] },
+  { title: 'ฮอทดีล', kind: 'deals', items: [offer, ...placeholders('Hot Deal'), seeAllPackages] },
   { title: 'พรีเมียมทีวี', kind: 'channel', items: premiumChannels },
   { title: 'เรื่องจากคุณหมอ ดราม่า โรแมนติก', kind: 'poster', items: placeholders('เรื่องแนะนำ') },
   { title: 'รับชมซีรีส์แสนสนุกบน MONOMAX', kind: 'poster', items: placeholders('MONOMAX') },
@@ -86,12 +87,12 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
   const [selection, setSelection] = useState(null)
   const [slide, setSlide] = useState(0)
   const [saved, setSaved] = useState([])
-  const [claimStep, setClaimStep] = useState(null)
-  const [code, setCode] = useState('')
+  const [claimOpen, setClaimOpen] = useState(false)
   const [toast, setToast] = useState(false)
   const [sport, setSport] = useState(returnPosition?.sport ?? 'All')
   const [menu, setMenu] = useState(sports ? 'Sports' : 'All Channels')
-  const slides = sports ? sportsSlides : offerClaimed ? heroSlides.slice(1) : heroSlides
+  const landingSlides = sports ? sportsSlides : heroSlides
+  const slides = offerClaimed ? landingSlides.filter(title => title !== offerTitle) : landingSlides
   const [reminded, setReminded] = useState(false)
   const replayLabel = matchDetail?.format === 'highlights' ? 'Highlight' : matchDetail?.format === 'reruns' ? 'Rerun' : null
   const matchLive = !replayLabel && matchDetail?.time === 'Live now'
@@ -107,7 +108,6 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
   const isSaved = saved.includes(featured)
   const promotion = sports && !detailTitle ? promotions[slide] : null
   const feed = useRef(null)
-  const confirm = useRef(null)
   const claimSource = useRef(null)
 
   useLayoutEffect(() => {
@@ -122,10 +122,6 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
   }, [returnPosition, player])
 
   useEffect(() => {
-    if (code.length === 4) confirm.current?.focus({ preventScroll: true })
-  }, [code.length])
-
-  useEffect(() => {
     if (!toast) return
     const timer = window.setTimeout(() => setToast(false), 4000)
     return () => window.clearTimeout(timer)
@@ -133,21 +129,18 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
 
   function openClaim(event) {
     claimSource.current = event.currentTarget
-    setCode('')
-    setClaimStep('otp')
+    setClaimOpen(true)
   }
 
-  function confirmClaim(event) {
-    event.preventDefault()
-    if (code.length !== 4) return
+  function confirmClaim() {
     onClaimOffer()
     setSlide(0)
-    setClaimStep(null)
+    setClaimOpen(false)
     setToast(true)
   }
 
   function cancelClaim() {
-    setClaimStep(null)
+    setClaimOpen(false)
     requestAnimationFrame(() => claimSource.current?.focus({ preventScroll: true }))
   }
 
@@ -157,16 +150,19 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
     onBack={matchDetail.openLive ? onBack : () => setPlayer(null)} offerClaimed={offerClaimed} onClaimOffer={onClaimOffer}
     onOpenDealsList={event => onOpenMobilePlayerPackages(event.currentTarget)} />
 
-  return <article className="mobile-home" aria-label={matchDetail ? "Mobile Match Detail" : teamDetail ? "Mobile Team Detail" : leagueDetail ? "Mobile League Detail" : sports ? "Mobile Sports" : "Mobile Home"}>
-    <div className="mobile-home-feed" ref={feed} inert={Boolean(claimStep)}>
+  return <article className="mobile-home" data-home-landing={!sports && !detailTitle} aria-label={matchDetail ? "Mobile Match Detail" : teamDetail ? "Mobile Team Detail" : leagueDetail ? "Mobile League Detail" : sports ? "Mobile Sports" : "Mobile Home"}>
+    <div className="mobile-home-feed" ref={feed} inert={claimOpen}>
       {detailTitle ? <header className="mobile-league-header">
         <button type="button" className="mobile-league-back" aria-label="Back" onClick={onBack}>
           <SportsImage name="league-back-icon" />
         </button>
         <strong>{detailTitle}</strong>
       </header> : <header className="mobile-home-header">
+        {!sports && <div className="mobile-home-status" aria-hidden="true">
+          <span>9:30</span><span className="mobile-home-camera" /><span>◢ ▮</span>
+        </div>}
         <div className="mobile-home-top">
-          <strong>AIS PLAY</strong>
+          <strong>{!sports && <span aria-hidden="true">▷ </span>}AIS PLAY</strong>
           <div className="mobile-home-tools">
             {[['Cast', '▱'], ['Messages', '✉'], ['Search', '⌕']].map(([label, icon]) =>
               <button type="button" key={label} aria-label={label} onClick={() => setSelection(label)}>
@@ -231,7 +227,7 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
           </div>}
         </div>
         <div className="mobile-home-pagination" aria-label="Featured items">
-          {slides.map((title, index) => <button type="button" key={title} aria-label={title}
+          {slides.map((title, index) => <button type="button" key={title} aria-label={title === offerTitle ? 'Redeem · ' + title : title}
             aria-pressed={slide === index} onClick={() => setSlide(index)}><span aria-hidden="true" /></button>)}
         </div>
       </section>}
@@ -266,19 +262,18 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
                 else setSelection(label)
               }}>
               <span className="mobile-home-tile" aria-hidden={item !== offer}>
-                {kind === 'guide' ? item.channel : kind === 'leagues' && item.image ? <SportsImage name={item.image} /> : textTile || item === seeAllPackages ? label : '▧'}
+                {kind === 'leagues' && item.image ? <SportsImage name={item.image} /> : textTile || item === seeAllPackages ? label : '▧'}
                 {liveLeague && <small className="sports-league-live">LIVE</small>}
-                {item === offer && <span className="mobile-home-offer-tag">{offer.offer}</span>}
+                {item === offer && <span className="mobile-home-offer-tag">{offer.offer} · Redeem</span>}
               </span>
               {!imageOnly && (textTile ? <span className="mobile-home-sr">{label}</span> : <span>{label}</span>)}
-              {kind === 'guide' && <small>Next: {item.next.title}</small>}
               {item.price && <small>{item.price}</small>}
             </button>
           })}
         </div>
       </section>)}
     </div>
-    <nav className="mobile-home-bottom" aria-label="Mobile navigation" inert={Boolean(claimStep)}>
+    <nav className="mobile-home-bottom" aria-label="Mobile navigation" inert={claimOpen}>
       {['Home', 'TV', 'My List', 'Settings'].map((label, index) => <button type="button" key={label}
         aria-current={index === 0 && !sports ? 'page' : undefined} onClick={() => {
           if (index === 0 && sports) onOpenHome()
@@ -291,24 +286,7 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
       <strong>{selection}</strong>
       <button type="button" autoFocus onClick={() => setSelection(null)}>ปิด</button>
     </div>}
-    {claimStep && <div className="mobile-claim" role="dialog" aria-modal="true" aria-labelledby="mobile-claim-title"
-      onKeyDown={event => { if (event.key === 'Escape') cancelClaim() }}>
-      <form className="mobile-claim-sheet" onSubmit={confirmClaim}>
-        <button className="mobile-claim-back" type="button" onClick={cancelClaim}>‹ Back</button>
-        <h2 id="mobile-claim-title">{offer.title}</h2>
-        <p>ฟรี 3 เดือน หลังจากนั้น 99 บาท/เดือน จนกว่าจะยกเลิก</p>
-        <label htmlFor="mobile-claim-code">กรอกรหัส OTP 4 หลัก</label>
-        <input id="mobile-claim-code" autoFocus inputMode="none" autoComplete="one-time-code" value={code}
-          onChange={event => setCode(event.target.value.replace(/[^0-9]/g, '').slice(0, 4))} />
-        <small>เบอร์มือถือ 092-XXX-6953</small>
-        <button className="mobile-claim-confirm" type="submit" ref={confirm} disabled={code.length !== 4}>ยืนยัน</button>
-        <div className="mobile-claim-keys" role="group" aria-label="แป้นตัวเลข OTP">
-          {'1234567890'.split('').map(digit => <button type="button" key={digit}
-            onClick={() => setCode(value => (value + digit).slice(0, 4))}>{digit}</button>)}
-          <button type="button" aria-label="ลบตัวเลข" onClick={() => setCode(value => value.slice(0, -1))}>⌫</button>
-        </div>
-      </form>
-    </div>}
+    {claimOpen && <MobileRedeem offer={offer} onClose={cancelClaim} onRedeem={confirmClaim} />}
     {toast && <div className="mobile-claim-toast" role="status">
       <strong>✓ เปิดใช้งานแพ็กเกจสำเร็จ</strong><span>รับชม PLAY Premium ฟรี 3 เดือน</span>
     </div>}

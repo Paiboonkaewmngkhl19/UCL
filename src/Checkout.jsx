@@ -46,6 +46,38 @@ export function ConfirmSubscription({ primaryRef, onNext, onBack }) {
   </CheckoutModal>
 }
 
+export function MobileRedeem({ offer, onClose, onRedeem }) {
+  const [step, setStep] = useState('terms')
+  const action = useRef(null)
+
+  useLayoutEffect(() => {
+    action.current?.focus({ preventScroll: true })
+  }, [step])
+
+  return <div className="mobile-claim" data-step={step} role="dialog" aria-modal="true"
+    aria-label={step === 'terms' ? 'Offer terms' : 'Redeem with OTP'} onKeyDown={event => {
+      if (event.key !== 'Escape') return
+      if (step === 'otp') setStep('terms')
+      else onClose()
+    }}>
+    {step === 'terms' ? <section className="mobile-claim-sheet">
+      <button className="mobile-claim-back" type="button" aria-label="Close offer" onClick={onClose}>×</button>
+      <h2>{offer.title}</h2>
+      <p>Free for 3 months</p>
+      <ul>
+        <li>For AIS Postpaid customers</li>
+        <li>1 redemption per account</li>
+        <li>THB 99/month after the free period until you cancel</li>
+        <li>Valid until 31 Jan 2027</li>
+      </ul>
+      <p>Mobile Number: 092-XXX-6953</p>
+      <button className="mobile-claim-confirm" type="button" ref={action} onClick={() => setStep('otp')}>Redeem</button>
+    </section> : <OtpEntry primaryRef={action} offer={{ title: offer.title, phone: '092-XXX-6953' }}
+      mobileOffer={{ price: offer.price, detail: 'Then THB 99/month until you cancel.' }}
+      onBack={() => setStep('terms')} onNext={onRedeem} />}
+  </div>
+}
+
 export function OtpEntry({ primaryRef, onBack, onNext, purchase, description, backdropPanel, verification, offer, mobileOffer }) {
   const [code, setCode] = useState('')
   const [resendAt, setResendAt] = useState(() => Date.now() + (verification ? 0 : otpCooldown * 1000))
