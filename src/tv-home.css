@@ -121,7 +121,6 @@
 .tv-home-row button small { color: #c8c8c8; font-size: 16px; }
 
 .tv-home[data-uefa-focused="true"] .tv-home-hero { background: transparent; }
-.tv-home .sports-champions[data-focused="true"] { min-height: var(--sports-rail-height); }
 
 .tv-home .tv-home-deals h2, .tv-home .tv-home-guide h2 { margin-bottom: 12px; font-weight: 500; }
 

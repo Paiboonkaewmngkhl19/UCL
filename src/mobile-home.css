@@ -21,6 +21,7 @@
 .mobile-home-tile { display: grid; width: var(--tile-width, 200px); place-items: center; height: var(--tile-height, 114px); border: 1px solid #626262; border-radius: var(--tile-radius, 8px); background: #373737; color: #ddd; text-align: center; }
 .mobile-home-rail[data-kind="channel"] { --tile-width: 108px; --tile-height: 108px; --tile-radius: 50%; }
 .mobile-home-rail[data-kind="leagues"] { --tile-width: 93px; --tile-height: 93px; }
+.mobile-home-rail[data-kind="leagues"] .mobile-home-tile img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 .mobile-home-rail[data-kind="poster"], .mobile-home-rail[data-kind="highlight"] { --tile-width: 128px; --tile-height: 192px; }
 .mobile-home-bottom { display: grid; grid-template-columns: repeat(4, 1fr); align-items: stretch; border-top: 1px solid #333; background: #151515; }
 .mobile-home .mobile-home-bottom button { display: grid; grid-template-columns: minmax(0, 1fr); place-content: center; justify-items: center; gap: 2px; text-align: center; font-size: 12px; }
@@ -74,7 +75,7 @@
 .mobile-fixture-date > span { filter: grayscale(1); }
 
 .mobile-home-rail[data-kind="sports"] { --tile-width: 116px; --tile-height: 48px; }
-.mobile-home-rail[data-kind="team"] { --tile-width: 108px; --tile-height: 108px; --tile-radius: 50%; }
+.mobile-home-rail[data-kind="team"] { --tile-width: 108px; --tile-height: 108px; }
 .mobile-home-rail[data-kind="deals"] { --tile-width: 128px; --tile-height: 128px; }
 .mobile-home-rail[data-kind="sports"] [aria-pressed="true"] .mobile-home-tile { background: #eee; color: #151515; }
 

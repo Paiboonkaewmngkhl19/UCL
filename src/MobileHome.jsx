@@ -253,9 +253,10 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
                 else setSelection(fixture.title)
               }} />
             const label = item === 'All' ? 'All Sport' : typeof item === 'string' ? item : item.title
-            const textTile = ['channel', 'leagues', 'sports', 'team'].includes(kind)
+            const textTile = kind === 'channel' || kind === 'sports'
+            const imageOnly = ['highlight', 'team', 'leagues'].includes(kind)
             const liveLeague = sports && showLeagueLive && kind === 'leagues' && liveLeagueIds.includes(item.id)
-            return <button type="button" key={item.id ?? label} aria-label={liveLeague ? label + ' · LIVE' : kind === 'highlight' ? label : undefined} aria-pressed={kind === 'sports' ? item === sport : undefined}
+            return <button type="button" key={item.id ?? label} aria-label={liveLeague ? label + ' · LIVE' : imageOnly ? label : undefined} aria-pressed={kind === 'sports' ? item === sport : undefined}
               data-sport={kind === 'sports' ? item : undefined}
               onClick={event => {
                 if (item === seeAllPackages) onOpenMobileDeals(event.currentTarget)
@@ -268,11 +269,11 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
                 else setSelection(label)
               }}>
               <span className="mobile-home-tile" aria-hidden={item !== offer}>
-                {kind === 'guide' ? item.channel : textTile || item === seeAllPackages ? label : '▧'}
+                {kind === 'guide' ? item.channel : kind === 'leagues' && item.image ? <SportsImage name={item.image} /> : textTile || item === seeAllPackages ? label : '▧'}
                 {liveLeague && <small className="sports-league-live">LIVE</small>}
                 {item === offer && <span className="mobile-home-offer-tag">{offer.offer}</span>}
               </span>
-              {kind !== 'highlight' && (textTile ? <span className="mobile-home-sr">{label}</span> : <span>{label}</span>)}
+              {!imageOnly && (textTile ? <span className="mobile-home-sr">{label}</span> : <span>{label}</span>)}
               {kind === 'guide' && <small>Next: {item.next.title}</small>}
               {item.price && <small>{item.price}</small>}
             </button>

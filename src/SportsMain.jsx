@@ -212,6 +212,7 @@ export function FixtureCard({ item, mode, navigationProps, onChoose }) {
 
 export function LogoCard({ item, navigationProps, onChoose, live }) {
   return <button className={item.type === 'league' ? "sports-logo-card sports-league-card" : "sports-logo-card"} type="button"
+    aria-label={live ? item.title + ' · LIVE' : item.title}
     {...navigationProps}
     onMouseDown={event => {
       // Focus scrolls the rail, so keep the target in place until the click completes.
@@ -223,7 +224,6 @@ export function LogoCard({ item, navigationProps, onChoose, live }) {
     }}>
     <SportsImage name={item.image ?? 'placeholder'} />
     {live && <small className="sports-league-live">LIVE</small>}
-    <span>{item.title}</span>
   </button>
 }
 
@@ -234,10 +234,11 @@ export function ProjectedRail({ title, children, className = '' }) {
 }
 
 export function ChampionsRail({ items, focused, navigationFor, onChoose, className = '' }) {
-  return <section className={'sports-feature sports-champions ' + className} data-focused={focused} aria-label="UEFA Champions League">
-    <SportsImage name="trophy" className="sports-feature-art" />
-    <SportsImage name="trophy-shade-a" className="sports-trophy-shade-a" />
-    <SportsImage name="trophy-shade-b" className="sports-trophy-shade-b" />
+  return <section className={'sports-feature sports-champions ' + className} data-focused={focused} aria-label="UEFA Champions League"
+    onClick={event => {
+      if (!focused) event.currentTarget.querySelector('button')?.focus({ preventScroll: true })
+    }}>
+    <div className="sports-champions-banner" aria-hidden="true"><SportsImage name="trophy" /></div>
     <ProjectedRail title="UEFA Champions League · LIVE & Upcoming">
       {items.map((item, index) => <FixtureCard key={item.id} item={item} mode="live"
         navigationProps={navigationFor(index)} onChoose={onChoose} />)}
@@ -467,9 +468,17 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
     }
     const section = item.closest('.sports-rows > *')
     if (section) {
-      const bounds = view.current.getBoundingClientRect()
-      const scale = bounds.height / view.current.offsetHeight
-      slideBy(view.current, 'top', (section.getBoundingClientRect().top - bounds.top) / scale - 14)
+      const enteringUcl = section.classList.contains('sports-champions')
+      if (enteringUcl && championsFocused) return
+      const align = () => {
+        if (document.activeElement !== item || !view.current) return
+        const bounds = view.current.getBoundingClientRect()
+        const scale = bounds.height / view.current.offsetHeight
+        slideBy(view.current, 'top', (section.getBoundingClientRect().top - bounds.top) / scale - 14)
+      }
+      // Leaving UCL collapses its banner, so measure the next rail after that layout change.
+      if (championsFocused) requestAnimationFrame(align)
+      else align()
     }
   }
 
@@ -590,7 +599,7 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
           {index > 0 && <SportsImage name="category" />}{name === 'All' ? 'All Sport' : name}
         </button>)}</ProjectedRail>
         {categoriesFirst && liveRail}
-        {featured.length > 0 && <ChampionsRail items={featured} focused={sectionBackground === 'champions'}
+        {featured.length > 0 && <ChampionsRail items={featured} focused={championsFocused}
           navigationFor={index => rowNavigation('champions', index)} onChoose={onOpenMatch} />}
         {shownLeagues.length > 0 && <ProjectedRail title="League & Tournament">{shownLeagues.map((item, index) =>
           <LogoCard key={item.id} item={item} navigationProps={rowNavigation('leagues', index)}
@@ -930,7 +939,7 @@ function SportsDetail({ league: leagueId, team: teamId, teamPage, primaryRef, on
       'data-left': index ? current.id + '-' + (index - 1) : undefined,
       'data-right': index + 1 < current.items.length ? current.id + '-' + (index + 1) : undefined,
       'data-up': previous ? previous.id + '-' + Math.min(index, previous.items.length - 1) : introFocus,
-      'data-down': next ? next.id + '-0' : 'league-top',
+      'data-down': next ? next.id + '-0' : undefined,
     }
   }
 
@@ -946,10 +955,6 @@ function SportsDetail({ league: leagueId, team: teamId, teamPage, primaryRef, on
     const bounds = viewport.getBoundingClientRect()
     const rect = item.getBoundingClientRect()
     const scale = bounds.height / viewport.clientHeight
-    if (item.dataset.remote === 'league-top') {
-      slideBy(viewport, 'top', (rect.top - bounds.top) / scale - 14)
-      return
-    }
     setFocusedCard(item.dataset.remote)
     const track = item.closest('.sports-track')
     if (track) {
@@ -1009,12 +1014,6 @@ function SportsDetail({ league: leagueId, team: teamId, teamPage, primaryRef, on
               : <LogoCard key={item.title} item={item} navigationProps={navigationFor(row, index)}
                 onChoose={id === 'leagues' ? next => onOpenLeague(next.id) : next => onOpenTeam(next.title, league.id)} />)}
         </ProjectedRail>)}
-        <div>
-          <button type="button" className="sports-back-to-top" data-remote="league-top" data-up={sections.at(-1).id + '-0'}
-            onClick={() => focusCard(introFocus)}>
-            Back to Top
-          </button>
-        </div>
       </div>
     </div>
   </article>
