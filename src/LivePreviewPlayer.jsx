@@ -2,16 +2,21 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PackageOfferFlow, SportsImage } from './SportsMain'
 import TvLivePlayer from './TvLivePlayer'
 import './live-preview-player.css'
+import offerBack from './assets/live-preview-offer/back.svg'
+import offerCrown from './assets/live-preview-offer/crown.svg'
+import offerRadio from './assets/live-preview-offer/radio-selected.svg'
+import offerUnlock from './assets/live-preview-offer/unlock.svg'
 
-// Free preview length: 3 minutes on TV and Mobile.
-const previewSeconds = 180
-const previewLength = previewSeconds / 60 + ' minutes'
+// Free preview length: 1 minute on TV and Mobile.
+const previewSeconds = 60
+const previewLength = previewSeconds / 60 + (previewSeconds === 60 ? ' minute' : ' minutes')
 const clock = seconds => String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0')
 const options = [
-  { id: 'offer', label: 'Free 3 months · AIS Postpaid', detail: 'PLAY Premium' },
-  { id: 'pass', label: 'Subscribe · UCL Pass 199.-/month', detail: 'Monthly subscription' },
+  { id: 'offer', label: '3 months access | AIS Postpaid', detail: 'Unlock UCL channels now', price: 'Free' },
+  { id: 'pass', label: 'UCL Pass | Monthly subscription', detail: 'Unlock UCL channels now', price: '199.-/month' },
   { id: 'ad', label: 'Watch ad to continue', detail: 'Unlock another ' + previewLength + ' of viewing' },
 ]
+const termsText = 'An OTP will be sent to your Mobile Number to confirm and activate the subscription purchase. By confirming to purchase, you have agreed to the Terms and Conditions.'
 
 export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaimOffer, onOpenDealsList, playbackLabel, skipPreview = false, sponsored, mobile, onLandscapeChange, initialOffers = false, initialEpg = false }) {
   const [seconds, setSeconds] = useState(skipPreview ? 0 : previewSeconds)
@@ -26,14 +31,27 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
   const [showProgram, setShowProgram] = useState(false)
   const [mobilePanel, setMobilePanel] = useState(null)
   const [favorite, setFavorite] = useState(false)
+  const [showTerms, setShowTerms] = useState(false)
+  const [endedModalDismissed, setEndedModalDismissed] = useState(false)
   const primary = useRef(null)
+  // Remaining preview time, read when the countdown restarts so leaving the offers screen does not refill it.
+  const secondsLeft = useRef(seconds)
+  secondsLeft.current = seconds
   const previewEnded = !sponsorActive && seconds === 0
+  // TV: when the preview runs out a modal covers the player; Back closes it and leaves the ended player behind.
+  const endedModal = !mobile && previewEnded && !endedModalDismissed
   const expired = (showOffers || (skipPreview && adsLeft === 4)) && !unlocked
   const [showRedeemHint, setShowRedeemHint] = useState(playbackLabel === 'LIVE' && !skipPreview && !initialOffers)
-  const heading = previewEnded && !skipPreview ? 'Your free preview has ended' : 'Get access to watch'
+  const heading = mobile ? (previewEnded && !skipPreview ? 'Your free preview has ended' : 'Get access to watch') : 'Special offer for you'
   const available = options.filter(option => option.id !== 'offer' || !offerClaimed)
   const canContinue = selected !== 'ad' || adsLeft > 0
   const offerAction = selected === 'offer' ? 'Redeem' : 'Continue'
+  // Back from the offers screen returns to the player it was opened from; when the offers are the first screen, it leaves the player.
+  const offersOpenedFromPlayer = expired && showOffers && !initialOffers
+  function goBack() {
+    if (offersOpenedFromPlayer) setShowOffers(false)
+    else onBack()
+  }
 
   useLayoutEffect(() => {
     if (!mobile) return
@@ -43,7 +61,7 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
 
   useLayoutEffect(() => {
     if (!otp) primary.current?.focus({ preventScroll: true })
-  }, [expired, otp, unlocked, previewEnded])
+  }, [expired, otp, unlocked, previewEnded, endedModal])
 
   useEffect(() => {
     if (!showRedeemHint) return
@@ -58,7 +76,8 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
       return () => window.clearTimeout(timer)
     }
     if (skipPreview && adsLeft === 4) return
-    const end = Date.now() + previewSeconds * 1000
+    if (secondsLeft.current === 0) return
+    const end = Date.now() + secondsLeft.current * 1000
     const timer = window.setInterval(() => {
       const remaining = Math.max(0, Math.ceil((end - Date.now()) / 1000))
       setSeconds(remaining)
@@ -71,6 +90,7 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
     if (selected === 'ad') {
       setAdsLeft(left => left - 1)
       setSeconds(previewSeconds)
+      setEndedModalDismissed(false)
       setSponsorActive(false)
       setShowOffers(false)
     } else setOtp(true)
@@ -104,13 +124,13 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
     if (event.key !== 'Escape' && event.key !== 'Backspace') return
     event.preventDefault()
     event.stopPropagation()
-    onBack()
+    goBack()
   }}>
     {unlocked && !mobile ? <TvLivePlayer title={title} labels={[playbackLabel]} backRef={primary} onBack={onBack} />
      : expired && mobile ? <>
       <SportsImage name="placeholder" className="live-preview-art" />
       <div className="mobile-player-offers" aria-label={heading}>
-        <header><h1>Unlock this match</h1><button type="button" aria-label="Close offers" onClick={onBack}>×</button></header>
+        <header><h1>Unlock this match</h1><button type="button" aria-label="Close offers" onClick={goBack}>×</button></header>
         <div className="mobile-player-offer-options" role="group" aria-label="Ways to continue watching">
           <p>Choose an option to continue watching</p>
           {available.map((option, index) => <React.Fragment key={option.id}>
@@ -119,7 +139,7 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
               disabled={option.id === 'ad' && adsLeft === 0} onClick={() => setSelected(option.id)}>
               <strong>{option.id === 'offer' ? 'PLAY Premium' : option.id === 'pass' ? 'UCL Pass' : 'Watch ads'}</strong>
               <b>{option.id === 'offer' ? 'Free' : option.id === 'pass' ? 'THB 199/month' : adsLeft + ' Left'}</b>
-              <small>{option.id === 'offer' ? 'Free for 3 months · AIS Postpaid' : option.detail}</small>
+              <small>{option.id === 'offer' ? 'Free for 3 months · AIS Postpaid' : option.id === 'pass' ? 'Monthly subscription' : option.detail}</small>
             </button>
           </React.Fragment>)}
           <details><summary>Terms and Conditions</summary><small>Free offer for AIS Postpaid. UCL Pass renews monthly. Watch ads for another {previewLength} of preview.</small></details>
@@ -130,34 +150,50 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
     </> : expired ? <div className="live-preview-ended">
       <header>
         <button type="button" className="live-preview-back" aria-label="Back" data-remote="preview-back"
-          data-down={'preview-' + available[0].id} onClick={onBack}><span className="live-player-chevron" aria-hidden="true" /></button>
-        <h1>{heading}</h1>
-        <p>Choose an option to continue watching</p>
+          data-right="preview-terms" data-down={'preview-' + available[0].id} onClick={goBack}><img src={offerBack} alt="" width="40" height="40" /></button>
+        <div className="live-preview-heading">
+          <h1>{heading}</h1>
+          <p>Keep watching {title} with special offer</p>
+        </div>
+        <button type="button" className="live-preview-terms" data-remote="preview-terms" data-left="preview-back"
+          data-down={'preview-' + available[0].id} aria-expanded={showTerms} aria-controls="preview-terms-text"
+          onClick={() => setShowTerms(value => !value)}>Terms &amp; Conditions</button>
       </header>
       <div className="live-preview-ended-grid">
-        <div className="live-preview-program">
-          <SportsImage name="placeholder" />
-          <div><small>ช่อง 501: Monomax1</small><strong>{title}</strong></div>
-          <span className="sports-preview-tag">501</span>
+        <div className="live-preview-monetization">
+          <div className="live-preview-program">
+            <div className="live-preview-channel">
+              <SportsImage name="placeholder" className="live-preview-channel-logo" />
+              <span className="live-preview-channel-pill"><img src={offerCrown} alt="" width="24" height="24" />501</span>
+            </div>
+            <div className="live-preview-program-text"><small>ช่อง 501: Monomax1</small><strong>{title}</strong></div>
+          </div>
+          <p className="live-preview-disclaimer" id="preview-terms-text" data-expanded={showTerms}>{termsText}</p>
         </div>
-        <div className="live-preview-options" role="group" aria-label="Ways to continue watching">
-          {available.map((option, index) => <button type="button" key={option.id}
-            ref={index === 0 ? primary : undefined} aria-pressed={selected === option.id}
-            data-remote={'preview-' + option.id}
-            data-up={index ? 'preview-' + available[index - 1].id : 'preview-back'}
-            data-down={index < available.length - 1 ? 'preview-' + available[index + 1].id : canContinue ? 'preview-continue' : 'preview-more'}
-            onClick={() => setSelected(option.id)}>
-            <span className="live-preview-radio" aria-hidden="true" />
-            <span><strong>{option.label}</strong><small>{option.detail}</small></span>
-            {option.id === 'ad' && <span className="live-preview-ad-count">{adsLeft} Left</span>}
-          </button>)}
+        <div className="live-preview-option-list">
+          <div className="live-preview-options" role="group" aria-label="Ways to continue watching">
+            {available.map((option, index) => <button type="button" key={option.id}
+              ref={index === 0 ? primary : undefined} aria-pressed={selected === option.id}
+              data-remote={'preview-' + option.id}
+              data-up={index ? 'preview-' + available[index - 1].id : 'preview-back'}
+              data-down={index < available.length - 1 ? 'preview-' + available[index + 1].id : canContinue ? 'preview-continue' : 'preview-more'}
+              disabled={option.id === 'ad' && adsLeft === 0}
+              onClick={() => setSelected(option.id)}>
+              <span className="live-preview-radio" aria-hidden="true">{selected === option.id && <img src={offerRadio} alt="" width="44" height="44" />}</span>
+              <span className="live-preview-option-detail">
+                <strong>{option.label}</strong>
+                <small>{option.id !== 'ad' && <img src={offerUnlock} alt="" width="28" height="28" />}{option.detail}</small>
+              </span>
+              <span className="live-preview-price">{option.id === 'ad' ? adsLeft + ' Left' : option.price}</span>
+            </button>)}
+          </div>
+          <div className="live-preview-ended-actions">
+            <button type="button" data-remote="preview-more" data-up={'preview-' + available.at(-1).id}
+              data-right={canContinue ? 'preview-continue' : undefined} onClick={onOpenDealsList}>View more packages</button>
+            <button type="button" data-remote="preview-continue" data-up={'preview-' + selected}
+              data-left="preview-more" disabled={!canContinue} onClick={continueWatching}>Continue</button>
+          </div>
         </div>
-      </div>
-      <div className="live-preview-ended-actions">
-        <button type="button" data-remote="preview-more" data-up={'preview-' + available.at(-1).id}
-          data-right={canContinue ? 'preview-continue' : undefined} onClick={onOpenDealsList}>View more packages</button>
-        <button type="button" data-remote="preview-continue" data-up={'preview-' + selected}
-          data-left="preview-more" disabled={!canContinue} onClick={continueWatching}>{offerAction}</button>
       </div>
     </div> : <>
       {mobile && <SportsImage name="placeholder" className="live-preview-art" />}
@@ -199,15 +235,31 @@ export default function LivePreviewPlayer({ title, onBack, offerClaimed, onClaim
             <div className="mobile-live-view-icons" aria-hidden="true"><span>▣</span><span>⛶</span></div>
           </div>
         </div>
-      </> : <TvLivePlayer title={title} labels={sponsorActive ? [playbackLabel, 'SPONSOR'] : [playbackLabel]} onBack={onBack} initialEpg={initialEpg}
+      </> : <>
+      <div className="live-preview-player-layer" inert={endedModal || undefined}>
+      <TvLivePlayer title={title} labels={sponsorActive ? [playbackLabel, 'SPONSOR'] : [playbackLabel]} onBack={onBack} initialEpg={initialEpg} suspended={endedModal}
         preview={{
-          buttonRef: primary,
+          buttonRef: endedModal ? undefined : primary,
+          notice: previewEnded ? ['Free preview has ended for today.', 'Watch an ad to unlock more viewing time or try again tomorrow.'] : null,
+          action: previewEnded ? 'Unlock to watch this channel' : 'View Packages',
           onPackages: () => setShowOffers(true),
           ended: previewEnded,
           message: sponsorActive
             ? 'Free to watch until ' + new Date(sponsorEnd).toLocaleTimeString('en-GB') + ' · Presented by SPONSOR'
-            : previewEnded ? 'Free preview ended' : 'You have ' + clock(seconds) + ' of free preview minutes left',
-        }} />}
+            : previewEnded ? 'Free preview has ended' : 'You have ' + clock(seconds) + ' of free preview minutes left',
+        }} />
+      </div>
+      {endedModal && <div className="live-preview-modal-overlay">
+        <div className="live-preview-modal" role="alertdialog" aria-modal="true" aria-labelledby="preview-ended-title">
+          <h2 id="preview-ended-title">Please subscribe to the package to watch this channel</h2>
+          <div className="live-preview-modal-actions">
+            <button type="button" data-remote="modal-back" data-right="modal-packages" onClick={() => setEndedModalDismissed(true)}>Back</button>
+            <button type="button" data-remote="modal-packages" data-left="modal-back" data-right="modal-offer" onClick={onOpenDealsList}>View Packages</button>
+            <button type="button" ref={primary} data-remote="modal-offer" data-left="modal-packages" onClick={() => setShowOffers(true)}>Special Offer</button>
+          </div>
+        </div>
+      </div>}
+      </>}
     </>}
   </section>
 

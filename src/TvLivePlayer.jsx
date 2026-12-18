@@ -34,11 +34,12 @@ function Tooltip({ children, className = '' }) {
   </span>
 }
 
-// TV live playback screen. `preview` holds the free-preview row; leave it out once the viewer has access.
+// TV live playback screen. `preview` holds the free-preview row (with `notice`, the video is replaced by a centred message); leave it out once the viewer has access.
+// `suspended` pauses idle hiding while a modal covers the player.
 // After idleSeconds without input the controls hide and only the preview row stays; the next key or pointer
 // press brings them back without acting on it, and focus returns to the button that had it.
 // Switch Channels opens the Mini-EPG; `initialEpg` opens the player with it already showing.
-export default function TvLivePlayer({ title, timeRange = '04:00 PM - 05:30 PM', labels = [], preview, backRef, onBack, initialEpg = false }) {
+export default function TvLivePlayer({ title, timeRange = '04:00 PM - 05:30 PM', labels = [], preview, backRef, onBack, initialEpg = false, suspended = false }) {
   const [idle, setIdle] = useState(false)
   const [activity, setActivity] = useState(0)
   const root = useRef(null)
@@ -59,7 +60,7 @@ export default function TvLivePlayer({ title, timeRange = '04:00 PM - 05:30 PM',
   }
 
   useEffect(() => {
-    if (idle || epg) return
+    if (idle || epg || suspended) return
     const timer = window.setTimeout(() => {
       const active = document.activeElement
       lastFocus.current = root.current?.contains(active) ? active : null
@@ -68,9 +69,10 @@ export default function TvLivePlayer({ title, timeRange = '04:00 PM - 05:30 PM',
       if (lastFocus.current && lastFocus.current !== packages) (packages ?? lastFocus.current).focus({ preventScroll: true })
     }, idleSeconds * 1000)
     return () => window.clearTimeout(timer)
-  }, [idle, epg, activity, preview?.buttonRef])
+  }, [idle, epg, activity, preview?.buttonRef, suspended])
 
   useEffect(() => {
+    if (suspended) return
     function wake(event) {
       if (!idle) { setActivity(count => count + 1); return }
       event.preventDefault()
@@ -84,7 +86,7 @@ export default function TvLivePlayer({ title, timeRange = '04:00 PM - 05:30 PM',
       window.removeEventListener('keydown', wake, true)
       window.removeEventListener('pointerdown', wake, true)
     }
-  }, [idle])
+  }, [idle, suspended])
 
   // Show the controls again when the free preview runs out, so the focused View Packages is visible.
   useEffect(() => {
@@ -101,8 +103,9 @@ export default function TvLivePlayer({ title, timeRange = '04:00 PM - 05:30 PM',
     setVolume(value => id === 'mute' ? 0 : Math.max(0, Math.min(20, value + (id === 'down' ? -1 : 1))))
   }
 
-  return <div className={'tv-live-player' + (idle ? ' is-idle' : '') + (epg ? ' has-epg' : '')} ref={root}>
+  return <div className={'tv-live-player' + (idle ? ' is-idle' : '') + (epg ? ' has-epg' : '') + (preview?.notice ? ' is-blocked' : '')} ref={root}>
     <div className="tv-live-frame" aria-hidden="true"><img src={frame} alt="" /></div>
+    {preview?.notice && <p className="tv-live-notice" role="status">{preview.notice.map(line => <span key={line}>{line}</span>)}</p>}
 
     <div className="tv-live-top">
       <div className="tv-live-back-slot">
@@ -135,7 +138,7 @@ export default function TvLivePlayer({ title, timeRange = '04:00 PM - 05:30 PM',
           <button type="button" ref={preview.buttonRef} className="tv-live-packages" data-remote="preview-packages"
             data-up="tv-live-back" data-down="tv-live-up" data-left="tv-live-switch" onClick={preview.onPackages}>
             <img className="tv-live-cta-rest" src={ctaRestIcon} alt="" width="38.1" height="38.1" />
-            <img className="tv-live-cta-focus" src={ctaIcon} alt="" width="38.1" height="38.1" />View Packages
+            <img className="tv-live-cta-focus" src={ctaIcon} alt="" width="38.1" height="38.1" />{preview.action ?? 'View Packages'}
           </button>
         </div>
       </div>}

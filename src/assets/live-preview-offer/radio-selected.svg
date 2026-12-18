@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="radio">
+<g id="frame">
+<mask id="path-1-outside-1_0_2650" maskUnits="userSpaceOnUse" x="1" y="1" width="42" height="42" fill="black">
+<rect fill="white" x="1" y="1" width="42" height="42"/>
+<path d="M4 22C4 12.0589 12.0589 4 22 4V4C31.9411 4 40 12.0589 40 22V22C40 31.9411 31.9411 40 22 40V40C12.0589 40 4 31.9411 4 22V22Z"/>
+</mask>
+<path d="M4 22M40 22M40 22M4 22M22 4M40 22M22 40M4 22M22 40V37C13.7157 37 7 30.2843 7 22H4H1C1 33.598 10.402 43 22 43V40ZM40 22H37C37 30.2843 30.2843 37 22 37V40V43C33.598 43 43 33.598 43 22H40ZM22 4V7C30.2843 7 37 13.7157 37 22H40H43C43 10.402 33.598 1 22 1V4ZM22 4V1C10.402 1 1 10.402 1 22H4H7C7 13.7157 13.7157 7 22 7V4Z" fill="#B2D235" mask="url(#path-1-outside-1_0_2650)"/>
+</g>
+<circle id="selected" cx="22" cy="22" r="13" fill="#B2D235"/>
+</g>
+</svg>

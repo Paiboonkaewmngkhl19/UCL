@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { CheckoutModal, OtpEntry } from './Checkout'
 import './sports-main.css'
 import './league-detail.css'
+import { slideBy, slideTo, useFadeOnScroll } from './smoothScroll'
 
 const assets = import.meta.glob('./assets/sports/*', { eager: true, query: '?url&no-inline', import: 'default' })
 const art = Object.fromEntries(Object.entries(assets).map(([path, url]) => [path.split('/').at(-1).split('.')[0], url]))
@@ -374,6 +375,7 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
   const [dialog, setDialog] = useState(null)
   const [watching, setWatching] = useState(false)
   const view = useRef(null)
+  useFadeOnScroll(view, '.sports-rows > *')
   const page = useRef(null)
   const closeButton = useRef(null)
   const opener = useRef(null)
@@ -452,7 +454,7 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
     setFocusedId(item.dataset.remote)
     if (item.dataset.remote === 'ad') setAdSeen(true)
     if (!view.current.contains(item)) {
-      if (item.dataset.remote !== 'ad') view.current.scrollTop = 0
+      if (item.dataset.remote !== 'ad') slideTo(view.current, 'top', 0)
       return
     }
     const track = item.closest('.sports-track')
@@ -460,14 +462,14 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
       const { left, right } = item.getBoundingClientRect()
       const bounds = track.getBoundingClientRect()
       const scale = view.current.getBoundingClientRect().width / view.current.offsetWidth
-      if (left < bounds.left + 6) track.scrollLeft -= (bounds.left + 6 - left) / scale
-      if (right > bounds.right - 12) track.scrollLeft += (right - bounds.right + 12) / scale
+      if (left < bounds.left + 6) slideBy(track, 'left', -(bounds.left + 6 - left) / scale)
+      if (right > bounds.right - 12) slideBy(track, 'left', (right - bounds.right + 12) / scale)
     }
     const section = item.closest('.sports-rows > *')
     if (section) {
       const bounds = view.current.getBoundingClientRect()
       const scale = bounds.height / view.current.offsetHeight
-      view.current.scrollTop += (section.getBoundingClientRect().top - bounds.top) / scale - 14
+      slideBy(view.current, 'top', (section.getBoundingClientRect().top - bounds.top) / scale - 14)
     }
   }
 
@@ -622,7 +624,7 @@ export default function SportsMain({ primaryRef, onBack, returnPosition, onOpenL
         </ProjectedRail>
         <div>
           <button className="sports-back-to-top" type="button" {...rowNavigation('top', 0)} onClick={() => {
-            view.current.scrollTop = 0
+            slideTo(view.current, 'top', 0)
             focusItem(entryId)
           }}>Back to Top</button>
         </div>
@@ -897,6 +899,7 @@ function SportsDetail({ league: leagueId, team: teamId, teamPage, primaryRef, on
   const exploreTitle = !teamPage && league.id === 'champions' ? 'UEFA' : title
   const [focusedCard, setFocusedCard] = useState(introFocus)
   const view = useRef(null)
+  useFadeOnScroll(view, '.sports-rail')
   const sections = detailSections(league, matches, teamPage)
   const [focusedRow, focusedIndex] = focusedCard.split('-')
   const tile = Number(focusedIndex) || 0
@@ -937,25 +940,25 @@ function SportsDetail({ league: leagueId, team: teamId, teamPage, primaryRef, on
     if (!item || !viewport) return
     if (item.dataset.remote === 'league-back' || item.dataset.remote === 'league-explore') {
       setFocusedCard(item.dataset.remote)
-      viewport.scrollTop = 0
+      slideTo(viewport, 'top', 0)
       return
     }
     const bounds = viewport.getBoundingClientRect()
     const rect = item.getBoundingClientRect()
     const scale = bounds.height / viewport.clientHeight
     if (item.dataset.remote === 'league-top') {
-      viewport.scrollTop += (rect.top - bounds.top) / scale - 14
+      slideBy(viewport, 'top', (rect.top - bounds.top) / scale - 14)
       return
     }
     setFocusedCard(item.dataset.remote)
     const track = item.closest('.sports-track')
     if (track) {
       const trackBounds = track.getBoundingClientRect()
-      if (rect.left < trackBounds.left + 6 * scale) track.scrollLeft += (rect.left - trackBounds.left) / scale - 12
-      if (rect.right > trackBounds.right - 8 * scale) track.scrollLeft += (rect.right - trackBounds.right) / scale + 16
+      if (rect.left < trackBounds.left + 6 * scale) slideBy(track, 'left', (rect.left - trackBounds.left) / scale - 12)
+      if (rect.right > trackBounds.right - 8 * scale) slideBy(track, 'left', (rect.right - trackBounds.right) / scale + 16)
     }
     const rail = item.closest('.sports-rail')
-    if (rail) viewport.scrollTop += (rail.getBoundingClientRect().top - bounds.top) / scale - 14
+    if (rail) slideBy(viewport, 'top', (rail.getBoundingClientRect().top - bounds.top) / scale - 14)
   }
 
   function focusCard(id) {

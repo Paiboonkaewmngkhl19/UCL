@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react'
 import { FixtureCard, leagueFixtures, leagues, ProjectedRail, SportsImage, UpcomingCountdown } from './SportsMain'
 import LivePreviewPlayer from './LivePreviewPlayer'
 import './match-detail.css'
+import { slideBy, slideTo, useFadeOnScroll } from './smoothScroll'
 
 export const sampleMatch = { title: 'Liverpool vs Arsenal', league: 'Premier League', time: '14:00' }
 
@@ -26,6 +27,7 @@ export default function MatchDetail({ match = null, primaryRef, onBack, onOpenMa
   const [saved, setSaved] = useState({})
   const [player, setPlayer] = useState(returnPosition?.id === 'preview-more' ? 'offers' : item.openLive ? 'preview' : null)
   const view = useRef(null)
+  useFadeOnScroll(view, '.sports-rail')
   const matchKey = item.league + ':' + item.title + ':' + (item.format ?? 'match')
   const kickoff = item.time === 'Starting soon' || live ? '22:00' : item.time
 
@@ -44,14 +46,14 @@ export default function MatchDetail({ match = null, primaryRef, onBack, onOpenMa
       const button = event.target.getBoundingClientRect()
       const bounds = track.getBoundingClientRect()
       const scale = bounds.width / track.clientWidth
-      if (button.right > bounds.right) track.scrollLeft += (button.right - bounds.right) / scale + 16
-      if (button.left < bounds.left) track.scrollLeft += (button.left - bounds.left) / scale - 16
+      if (button.right > bounds.right) slideBy(track, 'left', (button.right - bounds.right) / scale + 16)
+      if (button.left < bounds.left) slideBy(track, 'left', (button.left - bounds.left) / scale - 16)
     }
     if (remote.startsWith('match-archive-')) {
       const rail = event.target.closest('.sports-rail')
       const bounds = viewport.getBoundingClientRect()
-      viewport.scrollTop += (rail.getBoundingClientRect().top - bounds.top) / (bounds.height / viewport.clientHeight)
-    } else viewport.scrollTop = 0
+      slideBy(viewport, 'top', (rail.getBoundingClientRect().top - bounds.top) / (bounds.height / viewport.clientHeight))
+    } else slideTo(viewport, 'top', 0)
   }
 
   const page = <article className="sports-main match-detail" aria-label="Match Detail" onFocus={followFocus}>

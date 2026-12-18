@@ -3,6 +3,7 @@ import { getSportsLeague, getSportsTeam, leagueFixtures, liveLeagueIds, mobileDe
 import { relatedMatchFixtures, sampleMatch } from './MatchDetail'
 import LivePreviewPlayer from './LivePreviewPlayer'
 import './mobile-home.css'
+import { scrollBehavior } from './smoothScroll'
 
 const offer = packages[0]
 const offerTitle = offer.title + ' · ' + offer.price
@@ -180,7 +181,7 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
               setMenu(label)
               if (label === 'Sports' && !sports) onOpenSports()
               else if (label === 'All Channels' && sports) onOpenHome()
-              else feed.current.querySelector('[data-kind="' + kind + '"]')?.scrollIntoView({ block: 'nearest' })
+              else feed.current.querySelector('[data-kind="' + kind + '"]')?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() })
             }}>{label}</button>)}
         </nav>
       </header>}
@@ -220,7 +221,7 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
           {promotion && <p>{promotion.detail}</p>}
           {promotion ? <div>
             {promotion.offer && !duoLanding && <button type="button" onClick={onOpenMobilePackages}>Subscribe</button>}
-            <button type="button" onClick={() => feed.current.querySelector('[data-kind="live"]')?.scrollIntoView({ block: 'start' })}>Explore</button>
+            <button type="button" onClick={() => feed.current.querySelector('[data-kind="live"]')?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })}>Explore</button>
             {promotion.offer && duoLanding && <button type="button" onClick={onOpenMobilePackages}>Subscribe</button>}
           </div> : featured === offerTitle ? <div>
             <button type="button" onClick={openClaim}>Redeem</button>
@@ -283,8 +284,8 @@ export default function MobileHome({ offerClaimed, onClaimOffer, sports = false,
       {(duoLanding ? ['Home', 'TV', 'Shorts', 'My List', 'Settings'] : ['Home', 'TV', 'My List', 'Settings']).map((label, index) => <button type="button" key={label}
         aria-current={index === 0 && !sports ? 'page' : undefined} onClick={() => {
           if (index === 0 && sports) onOpenHome()
-          else if (index === 0) feed.current.scrollTo({ top: 0 })
-          else if (index === 1) feed.current.querySelector(sports ? '[data-kind="live"]' : '[data-kind="channel"]').scrollIntoView({ block: 'nearest' })
+          else if (index === 0) feed.current.scrollTo({ top: 0, behavior: scrollBehavior() })
+          else if (index === 1) feed.current.querySelector(sports ? '[data-kind="live"]' : '[data-kind="channel"]').scrollIntoView({ block: 'nearest', behavior: scrollBehavior() })
           else setSelection(label === 'My List' && saved.length ? saved.join(' · ') : label)
         }}><span aria-hidden="true">{({ Home: '⌂', TV: '▣', Shorts: 'ϟ', 'My List': '▤', Settings: '⚙' })[label]}</span><span>{label}</span></button>)}
     </nav>

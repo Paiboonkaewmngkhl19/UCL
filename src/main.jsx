@@ -23,6 +23,7 @@ const icons = {
   bolt: 'M13 2L4 14h7l-1 8 10-12h-8z', arrow: 'M4 12h15m-6-6 6 6-6 6',
   reset: 'M4 10a8 8 0 1 1 1 7 M4 4v6h6', expand: 'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6',
   keyboard: 'M2 5h20v14H2z M5 9h2m2 0h2m2 0h2m2 0h2M5 13h2m2 2h6m2-2h2',
+  trophy: 'M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M10 17h4v4h-4z M7 21h10',
   check: 'm5 12 4 4L19 6', layers: 'm12 3 9 5-9 5-9-5z m-9 9 9 5 9-5m-18 4 9 5 9-5',
 }
 function Icon({ name, size = 18 }) {
@@ -98,7 +99,7 @@ const flows = [
   { name: 'Browse content', icon: 'play', steps: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] },
   { name: 'Buy Package', icon: 'cart', steps: mobilePurchaseScreens.map((_, index) => mobileScreenOffset + index) },
   { name: 'Home', icon: 'tv', steps: [screens.findIndex(item => item.Component === TvHome)], mobileSteps: [MobileHome, HotDealsList].map(component => screens.findIndex(item => item.Component === component)) },
-  { name: 'Sports', icon: 'play', steps: [SportsMain, LeagueDetail, TeamDetail, MatchDetail, MatchSchedule].map(component => screens.findIndex(item => item.Component === component)), mobileSteps: [MobileSports, MobileLeagueDetail, MobileTeamDetail, MobileMatchDetail, HotDealsList, MatchSchedule].map(component => screens.findIndex(item => item.Component === component)) },
+  { name: 'Sports', icon: 'trophy', steps: [SportsMain, LeagueDetail, TeamDetail, MatchDetail, MatchSchedule].map(component => screens.findIndex(item => item.Component === component)), mobileSteps: [MobileSports, MobileLeagueDetail, MobileTeamDetail, MobileMatchDetail, HotDealsList, MatchSchedule].map(component => screens.findIndex(item => item.Component === component)) },
   { name: 'Player', icon: 'play', steps: [LivePlayerScreen, MiniEpgScreen].map(component => screens.findIndex(item => item.Component === component)) },
 ]
 const wireframeBoard = new URLSearchParams(window.location.search).get('view') === 'wireframe'

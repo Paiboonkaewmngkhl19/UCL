@@ -7,6 +7,7 @@ import sportsIcon from './assets/home/sports.svg'
 import settingsIcon from './assets/home/settings.svg'
 import playIcon from './assets/home/play.svg'
 import './tv-home.css'
+import { slideBy, slideTo, useFadeOnScroll } from './smoothScroll'
 
 const navigation = [
   ['Search'], ['Home', homeIcon], ['TV Guide', guideIcon], ['Sports', sportsIcon],
@@ -52,6 +53,7 @@ export default function TvHome({ primaryRef, onOpenSports, onOpenMovies, onOpenL
   const [offer, setOffer] = useState(null)
   const [lastContent, setLastContent] = useState('home-play')
   const viewport = useRef(null)
+  useFadeOnScroll(viewport, '.tv-home-row')
   const opener = useRef(null)
   const closeButton = useRef(null)
   const slides = offerClaimed ? homeSlides.slice(1) : homeSlides
@@ -111,7 +113,7 @@ export default function TvHome({ primaryRef, onOpenSports, onOpenMovies, onOpenL
   useLayoutEffect(() => {
     const view = viewport.current
     if (!previewTitle) {
-      view.scrollTop = 0
+      slideTo(view, 'top', 0)
       return
     }
     const button = view.querySelector('[data-remote="' + lastContent + '"]')
@@ -121,10 +123,10 @@ export default function TvHome({ primaryRef, onOpenSports, onOpenMovies, onOpenL
     const scale = bounds.height / view.clientHeight
     const track = button.closest('.sports-track')
     const trackBounds = track.getBoundingClientRect()
-    if (rect.left < trackBounds.left + 8 * scale) track.scrollLeft += (rect.left - trackBounds.left) / scale - 12
-    if (rect.right > trackBounds.right - 8 * scale) track.scrollLeft += (rect.right - trackBounds.right) / scale + 12
+    if (rect.left < trackBounds.left + 8 * scale) slideBy(track, 'left', (rect.left - trackBounds.left) / scale - 12)
+    if (rect.right > trackBounds.right - 8 * scale) slideBy(track, 'left', (rect.right - trackBounds.right) / scale + 12)
     const rail = button.closest('.tv-home-row')
-    view.scrollTop += (rail.getBoundingClientRect().top - bounds.top) / scale - 14
+    slideBy(view, 'top', (rail.getBoundingClientRect().top - bounds.top) / scale - 14)
   }, [lastContent, previewTitle, detail])
 
   const screen = <article className="sports-main tv-home" data-card-preview={Boolean(previewTitle)}
